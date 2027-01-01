@@ -1,6 +1,9 @@
+from collections import defaultdict, deque
+import os
 from pathlib import Path
+import time
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -22,6 +25,40 @@ app.add_middleware(
 )
 manager = RunManager()
 match_manager = MatchManager()
+_match_starts_global: deque[float] = deque()
+_match_starts_by_ip: dict[str, deque[float]] = defaultdict(deque)
+
+
+def _client_key(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+    return forwarded or (request.client.host if request.client else "unknown")
+
+
+def _prune(window: deque[float], now: float) -> None:
+    while window and now - window[0] > 3600:
+        window.popleft()
+
+
+def check_match_rate_limit(request: Request) -> None:
+    """Small in-memory abuse cap for the public hackathon deployment.
+
+    The live endpoint spends server-side model quota. The tape reference route
+    remains free and unlimited; only executable live matches are counted here.
+    """
+
+    now = time.time()
+    per_ip_limit = int(os.environ.get("AGENTSPAR_MATCHES_PER_IP_PER_HOUR", "4"))
+    global_limit = int(os.environ.get("AGENTSPAR_MATCHES_GLOBAL_PER_HOUR", "18"))
+    key = _client_key(request)
+    per_ip = _match_starts_by_ip[key]
+    _prune(per_ip, now)
+    _prune(_match_starts_global, now)
+    if len(per_ip) >= per_ip_limit:
+        raise HTTPException(status_code=429, detail="live match rate limit reached for this client; replay the reference tape or retry later")
+    if len(_match_starts_global) >= global_limit:
+        raise HTTPException(status_code=429, detail="public live-match capacity is temporarily full; replay the reference tape or retry later")
+    per_ip.append(now)
+    _match_starts_global.append(now)
 
 
 @app.get("/api/health")
@@ -65,9 +102,10 @@ async def reference_tape() -> dict[str, object]:
 
 
 @app.post("/api/matches")
-async def start_match(request: MatchRequest) -> dict[str, object]:
+async def start_match(match_request: MatchRequest, request: Request) -> dict[str, object]:
+    check_match_rate_limit(request)
     try:
-        match = await match_manager.start(request)
+        match = await match_manager.start(match_request)
     except RuntimeError as exc:
         raise HTTPException(status_code=429, detail=str(exc)) from exc
     return {"id": match["id"], "status": match["status"]}
