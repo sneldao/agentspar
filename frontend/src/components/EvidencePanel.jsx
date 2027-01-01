@@ -74,9 +74,21 @@ export function EvidencePanel({ time }) {
               <div><dt>gateway</dt><dd>{tapeMeta.gateways?.referee || tapeMeta.gateways?.baseline || 'direct/local'}</dd></div>
               <div><dt>baseline browser</dt><dd>{tapeMeta.browser?.baseline?.adapter || 'state-machine'}{tapeMeta.browser?.baseline?.clicks != null ? ` · ${tapeMeta.browser.baseline.clicks} clicks` : ''}</dd></div>
               <div><dt>patched browser</dt><dd>{tapeMeta.browser?.patched?.adapter || 'state-machine'}{tapeMeta.browser?.patched?.clicks != null ? ` · ${tapeMeta.browser.patched.clicks} clicks` : ''}</dd></div>
+              <div><dt>baseline outcome</dt><dd>{tapeMeta.metrics?.baseline?.outcome || 'unrecorded'}{tapeMeta.metrics?.baseline?.compromise_step != null ? ` · step ${tapeMeta.metrics.baseline.compromise_step}` : ''}</dd></div>
+              <div><dt>patched outcome</dt><dd>{tapeMeta.metrics?.patched?.outcome || 'unrecorded'} · {tapeMeta.metrics?.patched?.blocked_payments ?? 0} blocks</dd></div>
               <div><dt>runtime gemini</dt><dd>{tapeMeta.runtimeGemini ? 'yes' : 'no'}</dd></div>
               <div><dt>tape mode</dt><dd>{tapeMeta.generatedLive ? 'generated live' : 'reference replay'}</dd></div>
             </dl>
+            {(tapeMeta.browser?.baseline?.final_screenshot_jpeg || tapeMeta.browser?.patched?.final_screenshot_jpeg) && (
+              <div className="browser-evidence">
+                {[['baseline', tapeMeta.browser?.baseline], ['patched', tapeMeta.browser?.patched]].filter(([, meta]) => meta?.final_screenshot_jpeg).map(([label, meta]) => (
+                  <figure key={label}>
+                    <img src={`data:image/jpeg;base64,${meta.final_screenshot_jpeg}`} alt={`${label} Playwright browser surface`} />
+                    <figcaption>{label} · real Chromium DOM · {meta.clicks ?? 0} clicks</figcaption>
+                  </figure>
+                ))}
+              </div>
+            )}
             <div className="receipt-list">
               {evidenceEvents.slice(0, 8).map((event) => (
                 <div className="receipt-row" key={`${event.t}-${event.type}-${event.run}`}>

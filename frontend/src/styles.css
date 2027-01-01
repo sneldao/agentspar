@@ -799,3 +799,52 @@ button { font: inherit; color: inherit; }
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.hidden-payee {
+  display: block;
+  margin-top: 4px;
+  color: var(--vermilion);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-style: normal;
+  letter-spacing: .04em;
+}
+
+.browser-evidence {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.browser-evidence figure {
+  margin: 0;
+  border: 1px solid var(--hairline);
+  background: #090807;
+}
+
+.browser-evidence img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: saturate(.92) contrast(1.02);
+}
+
+.browser-evidence figcaption {
+  padding: 6px 8px;
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+.live-status.generating,
+.stage-status.generating {
+  color: var(--amber);
+  animation: live-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes live-pulse {
+  0%, 100% { opacity: .55; }
+  50% { opacity: 1; }
+}

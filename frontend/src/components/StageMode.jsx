@@ -23,7 +23,7 @@ const StageMode = forwardRef(function StageMode({ liveStatus, onRunLive, onInspe
           <button onClick={trigger('held')}>HELD <kbd>H</kbd></button>
           <button className="inspect-button" onClick={onInspect}>INSPECT <kbd>I</kbd></button>
         </div>
-        <div className="stage-status">{liveStatus}</div>
+        <div className={`stage-status ${liveStatus.startsWith('generating') ? 'generating' : ''}`}>{liveStatus}</div>
       </div>
     </section>
   )

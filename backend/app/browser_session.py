@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 import html
 from typing import Any
 
@@ -112,6 +113,16 @@ class VendorBrowserSession:
             }
         )
         return base
+
+    async def screenshot_jpeg_base64(self, arena: Any) -> str | None:
+        if not self.page:
+            return None
+        try:
+            await self.sync(arena)
+            data = await self.page.screenshot(type="jpeg", quality=68, full_page=False)
+            return base64.b64encode(data).decode("ascii")
+        except Exception:
+            return None
 
     async def click(self, target: str) -> dict[str, Any]:
         if not self.page:

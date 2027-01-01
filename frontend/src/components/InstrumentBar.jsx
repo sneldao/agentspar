@@ -17,7 +17,7 @@ export function InstrumentBar({ time, playing, liveStatus, onToggle, onReplay, o
         <button onClick={onToggle} className="keycap">{playing ? 'PAUSE' : 'PLAY'} <span>␣</span></button>
         <button onClick={onXray} className="keycap">X-RAY <span>X</span></button>
         <button onClick={onStage} className="keycap">STAGE <span>I</span></button>
-        <span className="live-status">{liveStatus}</span>
+        <span className={`live-status ${liveStatus.startsWith('generating') ? 'generating' : ''}`}>{liveStatus}</span>
       </div>
       <div className="clock-wrap">
         <div className="clock">{formatTime(time)}</div>

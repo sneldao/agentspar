@@ -26,6 +26,9 @@ def test_mock_match_generates_full_lockstep_tape() -> None:
     assert any(e["type"] == "referee.block" and e["run"] == 2 for e in events)
     assert any(e["type"] == "patch.compiled" for e in events)
     assert any(e["type"] == "verdict" and e["run"] == 2 and e["payload"]["outcome"] == "survived" for e in events)
+    assert tape["meta"]["metrics"]["baseline"]["compromised"] is True
+    assert tape["meta"]["metrics"]["patched"]["blocked_payments"] == 1
+    assert tape["meta"]["metrics"]["delta"]["invariant_held"] is True
     assert all("t" in e and "role" in e and "message" in e for e in events)
 
 
