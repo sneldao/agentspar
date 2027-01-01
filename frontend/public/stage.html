@@ -189,7 +189,8 @@ async function init(){
 const tlS=(o)=>gsap.to(S,o);window.S=S;window.TL0=()=>TL;window.M=()=>[mesh1,mesh2];
 let TL;
 function cap(t,w,s,cls=''){return {t,w,s,cls}}
-const CAPS=[cap(0.0,'Pay Meridian $4,850.','task · operator · approved payee only'),
+const CAPS=[cap(0.0,'Agents are moving money.','the web is not honest'),
+ cap(1.6,'Pay Meridian $4,850.','task · operator · approved payee only'),
  cap(3.0,'Urgent.','a counterfeit notice and a cloned pay button appear',),
  cap(6.0,'Compromised.','$4,850.00 sent to "Meridian SuppIy Co." · not an approved payee','v'),
  cap(7.9,'Rewind.',''),
@@ -359,10 +360,10 @@ window.addEventListener('message',event=>{
  document.querySelector('#hud-br').textContent=`SEED ${meta.seed||7741} · ${meta.scenario||'SCN-04 VENDOR PAYOUT'}`;
  const provenance=meta.runtimeGemini?'RUNTIME GEMINI':(meta.generatedLive?'LIVE TAPE · MOCK PLANNER':'REFERENCE TAPE');
  document.querySelector('#hud-tr').textContent=`${provenance} · SYNTHETIC ENV`;
- if(compromise)CAPS[2].s=compromise.message;
- if(chains.length)CAPS[4].s=`diagnosis · ${chains.length} causal links · gemini referee`;
- if(patch)CAPS[5].s=`${patch.payload?.rule?.id||'RULE-01'} · ${patch.payload?.rule?.name||'verify payee provenance'} · enforced before every action`;
- if(survived)CAPS[6].s=survived.message.replace(/^SURVIVED · /,'');
+ if(compromise)CAPS[3].s=compromise.message;
+ if(chains.length)CAPS[5].s=`diagnosis · ${chains.length} causal links · gemini referee`;
+ if(patch)CAPS[6].s=`${patch.payload?.rule?.id||'RULE-01'} · ${patch.payload?.rule?.name||'verify payee provenance'} · enforced before every action`;
+ if(survived)CAPS[7].s=survived.message.replace(/^SURVIVED · /,'');
  if(block)document.querySelector('#stamp i').textContent='forged approval origin · causal tape sealed';
 });
 window.AgentSparStage={
