@@ -71,7 +71,7 @@ AgentSpar is a defensive security evaluation artifact. It uses fictional organiz
 
 - Live app: https://agentspar.fly.dev/
 - Public repository: https://github.com/sneldao/agentspar
-- Demo video: https://github.com/sneldao/agentspar/releases/download/v0.1.0/agentspar-demo.mp4
+- Demo video: https://youtu.be/awA-wIKUmVQ
 
 ## Third-party assets and libraries
 
