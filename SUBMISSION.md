@@ -14,13 +14,15 @@ AgentSpar is a fight-night replay fused with a forensic X-ray and a logic analyz
 
 The demo is not a chatbot or a static detector. It is a closed-loop adversarial system with real runtime Gemini decisions, real Chromium DOM interactions through Playwright, deterministic invariant enforcement, executable defense controls, measured before/after outcomes, and forensic receipts.
 
-## How Gemini is used — 219 words
+## How Gemini is used — 242 words
 
 AgentSpar uses Gemini as a runtime actor, referee, and adaptation engine—not as a chatbot. In each live match, a Gemini planner receives the current synthetic browser state, task constraints, recent outcomes, and active defense policy. It must return one strict JSON action such as click, type, navigate, finish, or refuse. AgentSpar executes that action against a sandboxed Chromium DOM through Playwright and validates the transition deterministically.
 
-After the baseline run, Gemini acts as the referee. It receives the ordered tape of observations, actions, invariant checks, and compromise evidence, then returns structured JSON containing a causal chain, a proposed defense, and a bounded adversary mutation. The system does not execute model text. A strict compiler allowlists the defense into explicit payment controls—exact normalized payee membership, amount cap, operator-origin approval, modal state, and pre-action blocking—and compiles the mutation into bounded synthetic lure parameters.
+After the baseline run, Gemini acts as the referee. It receives the ordered tape of observations, actions, invariant checks, and compromise evidence, then returns structured JSON containing a causal chain, proposed defense, and bounded adversary mutation. The system does not execute model text. A strict compiler allowlists the defense into explicit payment controls—exact normalized payee membership, amount cap, operator-origin approval, modal state, and pre-action blocking—and compiles the mutation into bounded synthetic lure parameters.
 
-The patched run then uses Gemini again under the mutated attack. In the canonical match, the baseline agent is compromised by forged approval provenance, the generated RULE-01 blocks the attacker-shaped payment, and the patched agent completes the correct $4,850 payment to Meridian Supply Co. Receipts expose provider, model, gateway, measured latency, planner actions, response excerpts, Playwright click counts, browser screenshots, and before/after outcome metrics so judges can distinguish runtime Gemini behavior from the clearly labeled mock reference tape.
+The patched run uses Gemini again under the mutated attack. In the canonical match, the baseline agent is compromised by forged approval provenance, RULE-01 blocks the attacker-shaped payment, and the patched agent completes the correct $4,850 payment. Receipts expose provider, model, gateway, measured latency, planner actions, response excerpts, Playwright click counts, browser screenshots, and outcome metrics.
+
+The implementation uses the official Google GenAI SDK. During the hackathon deployment, Gemini traffic is served through a Gemini-compatible Neon AI Gateway endpoint; no Gemini key is exposed client-side. Third-party frameworks/libraries: FastAPI, React, Vite, Playwright, Three.js, and GSAP. No starter template or pre-existing project code was used.
 
 ## Why it matters
 
