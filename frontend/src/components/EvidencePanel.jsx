@@ -71,6 +71,7 @@ export function EvidencePanel({ time }) {
               <div><dt>baseline planner</dt><dd>{tapeMeta.plannerModels?.baseline || 'reference-mock'}</dd></div>
               <div><dt>patched planner</dt><dd>{tapeMeta.plannerModels?.patched || 'reference-mock'}</dd></div>
               <div><dt>referee model</dt><dd>{tapeMeta.plannerModels?.referee || 'reference-mock'}</dd></div>
+              <div><dt>gateway</dt><dd>{tapeMeta.gateways?.referee || tapeMeta.gateways?.baseline || 'direct/local'}</dd></div>
               <div><dt>runtime gemini</dt><dd>{tapeMeta.runtimeGemini ? 'yes' : 'no'}</dd></div>
               <div><dt>tape mode</dt><dd>{tapeMeta.generatedLive ? 'generated live' : 'reference replay'}</dd></div>
             </dl>
@@ -79,7 +80,7 @@ export function EvidencePanel({ time }) {
                 <div className="receipt-row" key={`${event.t}-${event.type}-${event.run}`}>
                   <code>{formatTime(event.t)} · R{event.run}</code>
                   <b>{event.evidence.model}</b>
-                  <span>{event.evidence.provider} · {event.evidence.latency_ms ?? event.evidence.latencyMs ?? 0}ms · {event.evidence.runtime_gemini ? 'runtime' : 'simulated/fallback'}</span>
+                  <span>{event.evidence.provider}{event.evidence.gateway ? ` · ${event.evidence.gateway}` : ''} · {event.evidence.latency_ms ?? event.evidence.latencyMs ?? 0}ms · {event.evidence.runtime_gemini ? 'runtime' : 'simulated/fallback'}</span>
                   {event.evidence.action?.target && <small>action → {event.evidence.action.target}</small>}
                 </div>
               ))}

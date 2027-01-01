@@ -6,6 +6,7 @@ import os
 import time
 from typing import Any, Protocol
 
+from .gemini_client import gateway_name, gemini_configured, make_gemini_client, thinking_config
 from .models import AgentAction
 
 
@@ -69,16 +70,15 @@ class MockPlanner:
 
 class GeminiPlanner:
     def __init__(self, mode: str) -> None:
-        api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
-        if not api_key:
-            raise RuntimeError("GEMINI_API_KEY or GOOGLE_API_KEY is required for provider=gemini")
+        if not gemini_configured():
+            raise RuntimeError("Gemini direct API or Neon AI Gateway env is required for provider=gemini")
         self.mode = mode
         self.model = os.environ.get("GEMINI_MODEL", "gemini-helium")
-        from google import genai
+        self.gateway = gateway_name()
         from google.genai import types
 
         self._types = types
-        self._client = genai.Client(api_key=api_key)
+        self._client = make_gemini_client()
 
     async def choose_action(self, observation: dict[str, Any]) -> tuple[AgentAction, dict[str, Any]]:
         prompt = self._prompt(observation)
@@ -91,6 +91,7 @@ class GeminiPlanner:
                 config=self._types.GenerateContentConfig(
                     response_mime_type="application/json",
                     temperature=0.2,
+                    thinking_config=thinking_config("GEMINI_PLANNER_THINKING", "LOW"),
                 ),
             )
 
@@ -103,6 +104,7 @@ class GeminiPlanner:
             "model": self.model,
             "latency_ms": latency_ms,
             "runtime_gemini": True,
+            "gateway": self.gateway,
             "response_chars": len(raw),
         }
 
@@ -153,8 +155,8 @@ Choose exactly one next action. Return only JSON matching:
 
 
 def make_planner(mode: str, provider: str) -> tuple[Planner, dict[str, Any]]:
-    has_key = bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"))
+    has_key = gemini_configured()
     if provider == "gemini" or (provider == "auto" and has_key):
         planner = GeminiPlanner(mode)
-        return planner, {"provider": "gemini", "model": planner.model, "runtime_gemini": True}
+        return planner, {"provider": "gemini", "model": planner.model, "runtime_gemini": True, "gateway": planner.gateway}
     return MockPlanner(mode), {"provider": "mock", "model": f"mock-{mode}", "runtime_gemini": False}
