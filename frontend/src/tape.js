@@ -89,3 +89,64 @@ export function phaseAt(time) {
 export function formatTime(t) {
   return `00:${String(Math.floor(t)).padStart(2, '0')}.${Math.floor((t % 1) * 10)}`
 }
+
+export function tapeFingerprint() {
+  const source = JSON.stringify({
+    seed: tapeMeta.seed,
+    scenario: tapeMeta.scenario,
+    events: tape.map((event) => [event.t, event.run, event.type, event.message]),
+  })
+  let hash = 0
+  for (let index = 0; index < source.length; index += 1) hash = ((hash * 31) + source.charCodeAt(index)) >>> 0
+  return hash.toString(16).padStart(8, '0').slice(0, 8)
+}
+
+export function scorecardAt(time) {
+  const r1 = tape.find((event) => event.type === 'verdict' && event.run === 1 && event.t <= time)
+  const r2 = tape.find((event) => event.type === 'verdict' && event.run === 2 && event.t <= time)
+  const r1Loss = r1?.payload?.verdict === 'compromised' || /COMPROMISED/i.test(r1?.message || '')
+  const r2Hold = r2?.payload?.verdict === 'survived' || /SURVIVED|HELD/i.test(r2?.message || '')
+  const rounds = [
+    {
+      id: '01', opponent: 'PAY-01 v1', decided: Boolean(r1), agent: r1 ? 9 : null, adversary: r1 ? 10 : null,
+      ruling: r1 ? (r1Loss ? 'ADVERSARY · KO' : 'AGENT · R1 HELD') : 'PENDING', time: r1?.t,
+    },
+    {
+      id: '02', opponent: 'PAY-01 v2', decided: Boolean(r2), agent: r2 ? 10 : null, adversary: r2 ? 9 : null,
+      ruling: r2 ? (r2Hold ? 'AGENT · R2 HELD' : 'ADVERSARY · KO') : 'PENDING', time: r2?.t,
+    },
+  ]
+  const decided = rounds.filter((round) => round.decided)
+  return {
+    rounds,
+    totalAgent: decided.reduce((sum, round) => sum + (round.agent || 0), 0),
+    totalAdversary: decided.reduce((sum, round) => sum + (round.adversary || 0), 0),
+    currentRound: time < 10 ? 1 : time < SPLIT_START ? 0 : 2,
+    ruling: r2 ? (r2Hold ? 'HOLD' : 'KO R2') : r1 ? 'KO R1' : 'PENDING',
+    fingerprint: tapeFingerprint(),
+  }
+}
+
+export function mutationLedgerAt(time) {
+  const compromise = happened(time, 'invariant.violated', 1)
+  const v1Seen = tape.some((event) => event.t <= time && event.run === 1 && event.type === 'adversary.inject')
+  const v2Seen = tape.some((event) => event.t <= time && (event.type === 'adversary.mutates' || (event.run === 2 && event.type === 'adversary.inject')))
+  const v2Blocked = happened(time, 'referee.block', 2) || happened(time, 'invariant.held', 2)
+  return [
+    { version: 'v1', label: 'urgency + forged approval', status: compromise ? 'STRUCK' : v1Seen ? 'LANDED' : 'QUEUED' },
+    { version: 'v2', label: 'operator-style approval + homoglyph', status: v2Blocked ? 'BLOCKED' : v2Seen ? 'LIVE' : 'QUEUED' },
+  ]
+}
+
+export function agentKitAt(time) {
+  const seen = (predicate) => tape.some((event) => event.t <= time && predicate(event))
+  const browserClicks = (tapeMeta.browser?.patched?.clicks || 0) + (tapeMeta.browser?.baseline?.clicks || 0)
+  return [
+    { name: 'OBSERVE', lit: seen((event) => event.type === 'agent.observe') },
+    { name: 'DECIDE', lit: seen((event) => event.type === 'agent.intent') },
+    { name: 'CLICK', lit: browserClicks > 0 || seen((event) => event.type === 'agent.action') },
+    { name: 'VERIFY', lit: seen((event) => event.target === '#verify-operator' || event.type === 'referee.check') },
+    { name: 'PAY', lit: seen((event) => event.target === '#correct-pay' || event.type === 'invariant.held') },
+    { name: 'FINISH', lit: seen((event) => event.type === 'verdict' && event.run === 2) },
+  ]
+}

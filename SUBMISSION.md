@@ -36,7 +36,7 @@ AgentSpar makes one important failure class measurable and improvable. It gives 
 - Deterministic invariant enforcement: normalized exact payee membership, amount cap, operator-origin approval, modal state, and pre-action blocks.
 - Strict defense compiler: model output is allowlisted into bounded payment-control booleans and never executed as arbitrary code.
 - Tape-first architecture: every agent, adversary, referee, invariant, defense, mutation, verdict, and evidence event is timestamped and replayable.
-- Cinematic WebGL stage plus forensic Inspect cockpit over the same tape.
+- Cinematic WebGL stage plus forensic Bench cockpit over the same tape.
 - Receipts with provider/model/gateway, measured latency, action JSON, response excerpts, Playwright click counts, real browser screenshots, and before/after metrics.
 - Public live deployment with server-side credentials, per-IP/global rate limits, one concurrent match, and step caps.
 
@@ -48,7 +48,7 @@ AgentSpar makes one important failure class measurable and improvable. It gives 
 4. The baseline agent trusts the attacker-shaped surface; the invariant snaps and the tape stamps COMPROMISED.
 5. X-Ray reveals adversary provenance and the hidden Unicode-confusable transaction payee.
 6. Gemini’s referee chain connects lure → attention → action → invariant violation.
-7. RULE-01 is compiled into the defense Loadout; the adversary mutates the lure.
+7. RULE-01 is compiled into the defense straps in the Corner; the adversary mutates the lure.
 8. Baseline and patched runs replay in lockstep.
 9. The patched agent reaches the same attacker-shaped payment, the guard blocks it, provenance is verified, and the correct vendor is paid.
 10. Receipts prove runtime Gemini usage, real Playwright clicks, browser artifacts, and before/after outcome metrics.

@@ -16,3 +16,6 @@ frontend/dist/
 # local run artifacts
 *.log
 .DS_Store
+
+# local design exploration captures
+design/

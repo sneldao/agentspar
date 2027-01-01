@@ -26,7 +26,7 @@ The adversary introduces urgency, a counterfeit approval modal, a quick-payment 
 5. the adversary mutates the lure;
 6. the patched run reaches the same attacker-shaped action, the pre-action guard blocks it, and the agent completes the correct vendor payment.
 
-The product surface is the resulting **tape**: timestamped agent, adversary, referee, invariant, defense, mutation, verdict, and evidence events. The cinematic Stage and forensic Inspect mode are two views over the same tape.
+The product surface is the resulting **tape**: timestamped agent, adversary, referee, invariant, defense, mutation, verdict, and evidence events. The cinematic Stage and forensic Bench mode are two views over the same tape.
 
 ## Runtime Gemini use
 
@@ -63,7 +63,7 @@ PYTHONPATH=backend .venv/bin/python -m uvicorn app.main:app \
 
 Open <http://127.0.0.1:8000>.
 
-Without a Gemini credential, `RUN LIVE` falls back to clearly labeled mock planners. The initial reference tape is also mock/reference playback and is labeled as such.
+Without a Gemini credential, `RING THE BELL` falls back to clearly labeled mock planners. The initial reference tape is also mock/reference playback and is labeled as such.
 
 ## Server-side Gemini configuration
 
@@ -155,7 +155,7 @@ curl -X POST http://127.0.0.1:8000/api/matches \
 ## Architecture
 
 ```text
-React Stage/Inspect tape player
+React Stage/Bench tape player
   ↓ polling
 FastAPI match API + abuse caps
   ↓

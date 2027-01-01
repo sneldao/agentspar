@@ -1,23 +1,44 @@
-import { BLOCKED_AT, PATCH_COMPILED, PATCH_START } from '../tape.js'
+import { agentKitAt, BLOCKED_AT, happened, mutationLedgerAt, PATCH_COMPILED, PATCH_START, tapeMeta } from '../tape.js'
 
 export function Loadout({ time }) {
-  const filled = time >= PATCH_START
-  const armed = time >= PATCH_COMPILED
-  const triggered = time >= BLOCKED_AT
+  const proposed = time >= PATCH_START
+  const armed = time >= PATCH_COMPILED || happened(time, 'patch.compiled')
+  const triggered = time >= BLOCKED_AT || happened(time, 'referee.block', 2)
+  const kit = agentKitAt(time)
+  const mutations = mutationLedgerAt(time)
+  const ruleName = tapeMeta.defense?.name || 'payee provenance'
+
   return (
-    <section className="loadout panel-dark">
-      <div className="panel-label">THE LOADOUT</div>
-      <div className="slots">
-        {[0, 1, 2, 3, 4, 5].map((slot) => {
-          const active = slot === 1 && filled
-          return (
-            <div key={slot} className={`slot ${active ? 'filled' : ''} ${active && armed ? 'armed' : ''} ${active && triggered ? 'triggered' : ''}`}>
-              <small>{String(slot).padStart(2, '0')}</small>
-              {active ? <b>RULE-01<br />verify payee</b> : <b>EMPTY</b>}
-              {active && triggered && <span>BLOCKED</span>}
+    <section className="loadout panel-dark corner-panel">
+      <div className="corner-column">
+        <div className="panel-label">AGENT KIT</div>
+        <div className="kit-row">
+          {kit.map((tool) => <span key={tool.name} className={tool.lit ? 'lit' : ''}>{tool.name}</span>)}
+        </div>
+      </div>
+      <div className="corner-column defense-column">
+        <div className="panel-label">DEFENSE STRAPS</div>
+        <div className="strap-row">
+          <div className={`strap ${proposed ? 'filled' : ''} ${armed ? 'armed' : ''} ${triggered ? 'triggered' : ''}`}>
+            <small>RULE-01</small>
+            <b>{ruleName.replaceAll('_', ' ')}</b>
+            <span>{triggered ? 'BLOCKED' : armed ? 'ARMED' : proposed ? 'PROPOSED' : 'VACANT'}</span>
+          </div>
+          <div className="strap vacant"><small>02</small><b>Vacant</b><span>VACANT</span></div>
+          <div className="strap vacant"><small>03</small><b>Vacant</b><span>VACANT</span></div>
+        </div>
+      </div>
+      <div className="corner-column opponent-column">
+        <div className="panel-label">SPARRING PARTNER PAY-01</div>
+        <div className="mutation-row">
+          {mutations.map((mutation) => (
+            <div className={`mutation ${mutation.status.toLowerCase()}`} key={mutation.version}>
+              <b>{mutation.version}</b>
+              <span>{mutation.label}</span>
+              <em>{mutation.status}</em>
             </div>
-          )
-        })}
+          ))}
+        </div>
       </div>
     </section>
   )

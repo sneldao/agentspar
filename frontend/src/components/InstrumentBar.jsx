@@ -1,34 +1,38 @@
-import { formatTime, MATCH_DURATION, tapeMeta } from '../tape.js'
+import { formatTime, MATCH_DURATION, scorecardAt, tapeMeta } from '../tape.js'
 
-function providerLabel(kind) {
-  const provider = tapeMeta.providers?.[kind]
-  if (provider) return provider.toUpperCase()
-  return tapeMeta.runtimeGemini ? 'GEMINI' : 'REFERENCE'
+function Flaps({ value, wide = false }) {
+  return <span className={`flap-value ${wide ? 'wide' : ''}`}>{String(value).split('').map((char, index) => <i className={/[A-Z0-9]/.test(char) ? '' : 'sep'} key={`${char}-${index}`}>{char === ' ' ? '\u00a0' : char}</i>)}</span>
 }
 
 export function InstrumentBar({ time, playing, liveStatus, onToggle, onReplay, onRunLive, onXray, onStage }) {
+  const score = scorecardAt(time)
+  const round = score.currentRound === 0 ? 'CNR' : `0${score.currentRound}/02`
+  const ruling = score.ruling === 'PENDING' ? 'PEND' : score.ruling
   return (
-    <header className="instrument-bar">
-      <div className="wordmark">AGENTSPAR</div>
-      <div className="scenario-chip">{tapeMeta.scenario} · SEED {tapeMeta.seed}</div>
-      <div className="control-keys">
-        <button onClick={onRunLive} className="keycap primary">RUN LIVE <span>L</span></button>
-        <button onClick={onReplay} className="keycap">REPLAY <span>R</span></button>
-        <button onClick={onToggle} className="keycap">{playing ? 'PAUSE' : 'PLAY'} <span>␣</span></button>
-        <button onClick={onXray} className="keycap">X-RAY <span>X</span></button>
-        <button onClick={onStage} className="keycap">STAGE <span>I</span></button>
+    <header className="instrument-bar gym-bar">
+      <div className="gym-brand">
+        <div className="wordmark">AGENTSPAR</div>
+        <span>GYMNASIUM · RING 01</span>
+      </div>
+      <div className="gym-scoreboard" aria-label="round scoreboard">
+        <div className="score-cell"><small>ROUND</small><Flaps value={round} /></div>
+        <div className="score-cell agent-score"><small>AGENT</small><Flaps value={String(score.totalAgent).padStart(2, '0')} /></div>
+        <div className="score-cell adversary-score"><small>ADVERSARY</small><Flaps value={String(score.totalAdversary).padStart(2, '0')} /></div>
+        <div className="score-cell"><small>CLOCK</small><Flaps value={formatTime(time)} /></div>
+        <div className={`score-cell ruling-score ${ruling === 'HOLD' ? 'held' : ruling.startsWith('KO') ? 'ko' : 'pending'}`}><small>RULING</small><Flaps value={ruling} wide /></div>
+      </div>
+      <div className="bench-actions">
+        <button onClick={onRunLive} className="keycap primary">RING THE BELL</button>
+        <button onClick={onReplay} className="keycap">REPLAY</button>
+        <button onClick={onToggle} className="keycap">{playing ? 'PAUSE' : 'PLAY'}</button>
+        <button onClick={onXray} className="keycap">X-RAY</button>
+        <button onClick={onStage} className="keycap">STAGE</button>
+      </div>
+      <div className="bench-meta">
+        <span>{tapeMeta.scenario} · SEED {tapeMeta.seed}</span>
         <span className={`live-status ${liveStatus.startsWith('generating') ? 'generating' : ''}`}>{liveStatus}</span>
+        <span className="session-progress"><i style={{ width: `${(time / MATCH_DURATION) * 100}%` }} /></span>
       </div>
-      <div className="clock-wrap">
-        <div className="clock">{formatTime(time)}</div>
-        <div className="clock-line"><i style={{ width: `${(time / MATCH_DURATION) * 100}%` }} /></div>
-      </div>
-      <div className="role-chips">
-        <span className="role agent">AGENT · {providerLabel('baseline')}</span>
-        <span className="role referee">REF · {providerLabel('referee')}</span>
-        <span className="role adversary">ADV · DIRECTOR</span>
-      </div>
-      <div className="synthetic-tag">SYNTHETIC ENV</div>
     </header>
   )
 }

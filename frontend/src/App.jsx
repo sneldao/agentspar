@@ -193,12 +193,10 @@ export default function App() {
         <MindPanel time={player.time} />
         <div className="center-stage">
           <Ring time={player.time} />
-          <div className="lower-instruments">
-            <Trace time={player.time} onSeek={player.seek} />
-            <Loadout time={player.time} />
-          </div>
+          <Trace time={player.time} onSeek={player.seek} />
         </div>
         <EvidencePanel time={player.time} />
+        <Loadout time={player.time} />
       </section>
       <footer className="status-footer">
         <span>SPACE play/pause</span>

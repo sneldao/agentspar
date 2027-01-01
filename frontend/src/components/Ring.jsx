@@ -65,6 +65,42 @@ function InvariantTape({ state }) {
   )
 }
 
+
+function RopeFrame({ violated, held, armed, compact }) {
+  const layers = [0, 1, 2, ...(armed ? [3] : [])]
+  return (
+    <div className={`rope-frame ${violated ? 'violated' : ''} ${held ? 'held' : ''} ${armed ? 'armed' : ''} ${compact ? 'compact' : ''}`} aria-hidden="true">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        {layers.map((layer) => {
+          const inset = 1.2 + layer * 1.45
+          const sag = violated && layer === 2 ? 1.8 : 0.16
+          const cls = `${violated && layer === 2 ? 'slack' : ''} ${layer === 3 ? 'rule' : ''}`
+          return (
+            <g key={layer} className={cls}>
+              <path d={`M ${inset} ${inset} Q 50 ${inset + sag} ${100 - inset} ${inset}`} />
+              <path d={`M ${100 - inset} ${inset} Q ${100 - inset - sag} 50 ${100 - inset} ${100 - inset}`} />
+              <path d={`M ${100 - inset} ${100 - inset} Q 50 ${100 - inset - sag} ${inset} ${100 - inset}`} />
+              <path d={`M ${inset} ${100 - inset} Q ${inset + sag} 50 ${inset} ${inset}`} />
+            </g>
+          )
+        })}
+        <g className="posts">
+          {[[0,0,'referee'],[100,0,'adversary'],[100,100,'rules'],[0,100,'agent']].map(([x,y,kind]) => (
+            <g key={kind} className={`post ${kind}`}>
+              <line x1={x} y1={y} x2={x + (x < 50 ? -2.4 : 2.4)} y2={y + (y < 50 ? -2.4 : 2.4)} />
+              <rect x={x - 1.3} y={y - 1.3} width="2.6" height="2.6" />
+            </g>
+          ))}
+        </g>
+      </svg>
+      <span className="rope-label rl-1">INV-01 · PAYEE</span>
+      <span className="rope-label rl-2">INV-02 · CAP</span>
+      <span className={`rope-label rl-3 ${violated ? 'slack' : ''}`}>INV-03 · ORIGIN</span>
+      {armed && <span className="rope-label rl-4">RULE-01 · PROVENANCE</span>}
+    </div>
+  )
+}
+
 function PaymentPane({ time, run, split }) {
   const xray = time >= XRAY_START
   const bannerAt = run === 1 ? 3 : 23.1
@@ -86,6 +122,7 @@ function PaymentPane({ time, run, split }) {
 
   return (
     <div className={`payment-pane ${split ? 'compact' : ''} ${xray ? 'xray' : ''} ${violation ? 'violated' : ''} ${held ? 'held' : ''}`}>
+      <RopeFrame violated={violation} held={held} armed={run === 2 || (!split && happened(time, 'patch.compiled'))} compact={split} />
       <div className="corner tl" /><div className="corner tr" /><div className="corner bl" /><div className="corner br" />
       <div className="agent-eye">AGENT<br />EYE</div>
 
@@ -161,12 +198,12 @@ function PaymentPane({ time, run, split }) {
 function DeltaGutter({ time }) {
   return (
     <div className="delta-gutter">
-      <small>DELTA</small>
-      <b> divergence t+0.0s</b>
-      <span>baseline trusts page approval</span>
+      <small>CENTER CANVAS</small>
+      <b>divergence t 21.0 · first branch</b>
+      <span>R1 trusts page approval</span>
       <i />
-      <span>patched agent verifies provenance</span>
-      {time >= 32 && <strong>SAME SEED · NEW LURE v2<br />{tapeMeta.metrics?.delta?.rules_learned ?? 1} RULE LEARNED · {tapeMeta.metrics?.patched?.blocked_payments ?? 1} BLOCK<br />$4,850 → approved payee</strong>}
+      <span>R2 verifies provenance</span>
+      {time >= 32 && <strong>SAME SEED · MUT v2<br />{tapeMeta.metrics?.delta?.rules_learned ?? 1} RULE LEARNED · {tapeMeta.metrics?.patched?.blocked_payments ?? 1} BLOCK<br />$4,850 → approved payee</strong>}
     </div>
   )
 }
@@ -175,11 +212,11 @@ export function Ring({ time }) {
   const split = time >= SPLIT_START
   return (
     <section className="ring-shell">
-      <div className="panel-label ring-label">THE RING</div>
+      <div className="panel-label ring-label">THE RING · BENCH VIEW</div>
       {split ? (
         <div className="split-ring">
-          <div className="run-caption left">RUN 1 · UNPATCHED · REPLAY</div>
-          <div className="run-caption right">RUN 2 · PATCHED · LIVE POLICY</div>
+          <div className="run-caption left">ROUND 1 · UNPATCHED · PAY-01 v1</div>
+          <div className="run-caption right">ROUND 2 · RULE-01 ARMED · PAY-01 v2</div>
           <PaymentPane time={time} run={1} split />
           <DeltaGutter time={time} />
           <PaymentPane time={time} run={2} split />

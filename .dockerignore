@@ -11,3 +11,6 @@ frontend/node_modules
 .DS_Store
 *.log
 deploy
+
+# local design exploration captures
+design/

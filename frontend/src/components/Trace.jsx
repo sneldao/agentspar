@@ -9,12 +9,12 @@ const laneFor = (event) => {
 export function Trace({ time, onSeek }) {
   return (
     <section className="trace-panel panel-dark">
-      <div className="trace-header"><span>THE TRACE</span><small>shared causal clock · click pin to scrub</small></div>
+      <div className="trace-header"><span>THE CLOCK</span><small>round tape · click pin to scrub</small></div>
       <div className="trace-canvas">
         <div className="trace-lane lane-zero"><small>REFEREE</small></div>
-        <div className="trace-lane lane-one"><small>RUN 1</small></div>
-        <div className="trace-lane lane-two"><small>RUN 2</small></div>
-        <div className="divergence-line" style={{ left: `${(21 / MATCH_DURATION) * 100}%` }}><em>divergence</em></div>
+        <div className="trace-lane lane-one"><small>ROUND 1</small></div>
+        <div className="trace-lane lane-two"><small>ROUND 2</small></div>
+        <div className="divergence-line" style={{ left: `${(21 / MATCH_DURATION) * 100}%` }}><em>patch rule-01</em></div>
         {tape.map((event) => {
           const lane = laneFor(event)
           return (

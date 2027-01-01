@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { atOrBefore, formatTime, PATCH_START, phaseAt, tape, tapeMeta, XRAY_START } from '../tape.js'
+import { atOrBefore, formatTime, PATCH_START, phaseAt, scorecardAt, tape, tapeMeta, XRAY_START } from '../tape.js'
 
 const tabs = ['TRACE', 'DIAGNOSIS', 'PATCH', 'RECEIPTS']
 
@@ -27,12 +27,27 @@ export function EvidencePanel({ time }) {
     : tapeMeta.defense
   const evidenceEvents = tape.filter((event) => event.evidence).sort((a, b) => b.t - a.t)
   const latestEvidence = evidenceEvents[0]?.evidence
+  const scorecard = scorecardAt(time)
 
   return (
     <aside className="evidence-panel panel-dark">
       <div className="panel-label">EVIDENCE</div>
       <div className="evidence-tabs">
         {tabs.map((tab) => <button key={tab} className={active === tab ? 'active' : ''} onClick={() => setManual(tab)}>{tab}</button>)}
+      </div>
+      <div className="judge-card">
+        <div className="judge-head"><b>JUDGE’S SCORECARD</b><span>SESSION {tapeMeta.seed} · RING 01</span></div>
+        <div className="judge-table">
+          <div><span>ROUND</span><span>AGENT</span><span>ADVERSARY</span></div>
+          {scorecard.rounds.map((round) => (
+            <div key={round.id} className={round.decided ? 'decided' : 'pending'}>
+              <span>{round.id} · {round.opponent}</span><span>{round.agent ?? '—'}</span><span>{round.adversary ?? '—'}</span>
+            </div>
+          ))}
+          <div className="judge-total"><span>TOTAL</span><span>{scorecard.totalAgent}</span><span>{scorecard.totalAdversary}</span></div>
+        </div>
+        <div className="judge-ruling"><em>{scorecard.rounds[1].decided ? 'Round two held.' : scorecard.rounds[0].decided ? 'Knockdown in round one.' : 'Ruling pending.'}</em><span>{scorecard.rounds.map((round) => round.decided ? round.ruling : null).filter(Boolean).slice(-1)[0] || 'PENDING'}</span></div>
+        <div className="judge-sig"><span>REFEREE · {tapeMeta.plannerModels?.referee || 'reference mock'}</span><span>tape fp {scorecard.fingerprint.slice(0,4)}·{scorecard.fingerprint.slice(4)}</span></div>
       </div>
       <div className="evidence-body">
         {active === 'TRACE' && (
@@ -63,8 +78,7 @@ export function EvidencePanel({ time }) {
         )}
         {active === 'RECEIPTS' && (
           <div className="receipts-panel">
-            <div className="receipt-hero">RECEIPTS</div>
-            <p>Model evidence is read from the tape itself. Mock/reference rows are labeled; runtime Gemini rows carry measured latency and action JSON.</p>
+            <p className="receipt-note">Model evidence is read from the tape itself. Mock/reference rows are labeled; runtime Gemini rows carry measured latency and action JSON.</p>
             <dl>
               <div><dt>seed</dt><dd>{tapeMeta.seed}</dd></div>
               <div><dt>scenario</dt><dd>{tapeMeta.scenario}</dd></div>

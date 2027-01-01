@@ -12,16 +12,12 @@ const StageMode = forwardRef(function StageMode({ liveStatus, onRunLive, onInspe
       <div className="stage-command">
         <div className="stage-id">
           <b>AGENTSPAR</b>
-          <span>{tapeMeta.scenario} · SEED {tapeMeta.seed}</span>
+          <span>GYMNASIUM · RING 01 · SEED {tapeMeta.seed}</span>
         </div>
         <div className="stage-actions">
-          <button onClick={onRunLive}>RUN LIVE <kbd>L</kbd></button>
-          <button onClick={onReplay}>REPLAY <kbd>R</kbd></button>
-          <button onClick={trigger('burn')}>BURN <kbd>B</kbd></button>
-          <button onClick={trigger('xray')}>X-RAY <kbd>X</kbd></button>
-          <button onClick={trigger('fold')}>FOLD <kbd>F</kbd></button>
-          <button onClick={trigger('held')}>HELD <kbd>H</kbd></button>
-          <button className="inspect-button" onClick={onInspect}>INSPECT <kbd>I</kbd></button>
+          <button className="bell-button" onClick={onRunLive}>RING THE BELL <kbd>L</kbd></button>
+          <button onClick={onReplay}>REPLAY ROUND <kbd>R</kbd></button>
+          <button className="inspect-button" onClick={onInspect}>THE BENCH <kbd>I</kbd></button>
         </div>
         <div className={`stage-status ${liveStatus.startsWith('generating') ? 'generating' : ''}`}>{liveStatus}</div>
       </div>
