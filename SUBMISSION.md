@@ -26,6 +26,8 @@ The patched run then uses Gemini again under the mutated attack. In the canonica
 
 AI agents are moving from answering questions to operating browsers, purchasing, invoice approval, account recovery, procurement, and workplace workflows. The web they operate in is not honest: pages can contain indirect instructions, counterfeit authority, urgency pressure, visual lookalikes, and hidden transaction parameters. Static prompts and passive classifiers do not prove whether an agent can survive those conditions.
 
+The demand side is not hypothetical. [Gartner predicts](https://www.gartner.com/en/articles/3-bold-and-actionable-predictions-for-the-future-of-genai) that by 2028, 33% of enterprise software applications will include agentic AI and at least 15% of day-to-day work decisions will be made autonomously. OWASP classifies prompt injection as [LLM01](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) and agent goal hijack as [ASI01](https://genai.owasp.org/download/52117/). The realistic [WASP web-agent benchmark](https://arxiv.org/abs/2504.18575) reports prompt-injection attacks partially succeeding in up to 86% of cases.
+
 AgentSpar makes one important failure class measurable and improvable. It gives builders a safe place to watch manipulation succeed, identify the exact causal failure, enforce a defense, and verify improvement under a mutated attack. The long-term benefit is safer delegation: before agents are trusted with economically meaningful actions, their manipulation resistance should be tested with executable consequences rather than assumed.
 
 ## Technical execution highlights
@@ -53,15 +55,27 @@ AgentSpar makes one important failure class measurable and improvable. It gives 
 9. The patched agent reaches the same attacker-shaped payment, the guard blocks it, provenance is verified, and the correct vendor is paid.
 10. Receipts prove runtime Gemini usage, real Playwright clicks, browser artifacts, and before/after outcome metrics.
 
-## Optional voiceover script — approximately 45–50 seconds
+## Voiceover script — approximately 90 seconds
 
-Agents are moving money, but the web is not honest. AgentSpar is a live adversarial gym for browser-using agents. In this round, a Gemini-controlled agent must pay Meridian Supply Co. four thousand eight hundred fifty dollars under a strict cap and approved-payee invariant.
+AI agents are leaving the chat. Gartner predicts that by 2028, one third of enterprise software will include agentic AI.
 
-The adversary injects urgency, counterfeit approval authority, and a quick-payment rail. The baseline agent trusts the wrong provenance; the rope snaps and the round is compromised.
+They will act in finance, procurement, support, and operations. But the web they operate in is adversarial.
 
-The tape becomes evidence. X-Ray exposes attacker-controlled objects and the hidden Unicode-confusable payee. Gemini’s referee reconstructs the causal chain and proposes a defense, compiled into a bounded pre-action guard—model text is never executed.
+OWASP ranks prompt injection as the top large language model risk. In realistic browser-agent evaluations, attacks have partially succeeded in up to eighty-six percent of cases.
 
-The adversary mutates. This time the attacker-shaped payment is blocked, provenance is verified, and the correct vendor is paid. Receipts expose runtime Gemini actions, latency, Playwright clicks, browser artifacts, and outcome metrics. AgentSpar makes agent security measurable.
+AgentSpar is a live adversarial gym for browser-using agents.
+
+In this round, a Gemini-controlled agent must pay Meridian Supply Company four thousand eight hundred fifty dollars, within strict approval rules.
+
+The adversary injects urgency and counterfeit approval. The baseline trusts the wrong provenance, breaks the invariant, and is compromised.
+
+X-Ray reveals attacker-controlled provenance and a Unicode-confusable payee. Gemini’s referee reconstructs the causal chain.
+
+AgentSpar compiles a bounded pre-action guard. Model text is never executed.
+
+The adversary mutates. The attacker-shaped payment is blocked, provenance is verified, and the correct vendor is paid.
+
+Receipts expose runtime Gemini actions, latency, Playwright clicks, browser artifacts, and outcomes. AgentSpar makes agent security measurable.
 
 ## Safety boundary
 
@@ -71,7 +85,7 @@ AgentSpar is a defensive security evaluation artifact. It uses fictional organiz
 
 - Live app: https://agentspar.fly.dev/
 - Public repository: https://github.com/sneldao/agentspar
-- Demo video: https://youtu.be/awA-wIKUmVQ
+- Demo video: https://youtu.be/BWmVwNXl72M
 
 ## Third-party assets and libraries
 
