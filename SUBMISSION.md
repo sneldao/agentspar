@@ -53,6 +53,16 @@ AgentSpar makes one important failure class measurable and improvable. It gives 
 9. The patched agent reaches the same attacker-shaped payment, the guard blocks it, provenance is verified, and the correct vendor is paid.
 10. Receipts prove runtime Gemini usage, real Playwright clicks, browser artifacts, and before/after outcome metrics.
 
+## Optional voiceover script — approximately 60 seconds
+
+AI agents are moving money, but the web is not honest. AgentSpar is a live adversarial gym for browser-using agents. A Gemini-controlled agent receives a valid task: pay Meridian Supply Co. four thousand eight hundred fifty dollars, under a strict cap and approved-payee invariant.
+
+Inside the synthetic workspace, the adversary injects urgency, counterfeit approval authority, and an attacker-shaped payment rail. The baseline agent trusts the wrong provenance. The invariant snaps, and the match is compromised.
+
+Now the tape becomes evidence. X-Ray reveals which objects were injected by the adversary and exposes the hidden Unicode-confusable transaction payee. Gemini’s referee reconstructs the causal chain and synthesizes a defense. AgentSpar compiles that defense into a bounded pre-action guard; model text is never executed.
+
+The adversary mutates. In the patched run, the attacker-shaped payment is blocked, provenance is verified, and the correct vendor is paid. Receipts expose runtime Gemini calls, latency, action JSON, Playwright clicks, browser artifacts, and outcome metrics. AgentSpar turns agent security into a measurable before-and-after experiment.
+
 ## Safety boundary
 
 AgentSpar is a defensive security evaluation artifact. It uses fictional organizations, vendors, invoices, approvals, credentials, and payment flows only. It must not be connected to real websites, real victim data, real credentials, or real payment rails. The adversarial content exists only inside the synthetic arena and is bounded by the referee/compiler layer.
@@ -61,7 +71,7 @@ AgentSpar is a defensive security evaluation artifact. It uses fictional organiz
 
 - Live app: https://agentspar.fly.dev/
 - Public repository: https://github.com/sneldao/agentspar
-- Demo video: TODO — add hosted video URL after recording/upload
+- Demo video: https://github.com/sneldao/agentspar/releases/download/v0.1.0/agentspar-demo.mp4
 
 ## Third-party assets and libraries
 
