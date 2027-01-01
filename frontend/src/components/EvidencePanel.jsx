@@ -72,6 +72,8 @@ export function EvidencePanel({ time }) {
               <div><dt>patched planner</dt><dd>{tapeMeta.plannerModels?.patched || 'reference-mock'}</dd></div>
               <div><dt>referee model</dt><dd>{tapeMeta.plannerModels?.referee || 'reference-mock'}</dd></div>
               <div><dt>gateway</dt><dd>{tapeMeta.gateways?.referee || tapeMeta.gateways?.baseline || 'direct/local'}</dd></div>
+              <div><dt>baseline browser</dt><dd>{tapeMeta.browser?.baseline?.adapter || 'state-machine'}{tapeMeta.browser?.baseline?.clicks != null ? ` · ${tapeMeta.browser.baseline.clicks} clicks` : ''}</dd></div>
+              <div><dt>patched browser</dt><dd>{tapeMeta.browser?.patched?.adapter || 'state-machine'}{tapeMeta.browser?.patched?.clicks != null ? ` · ${tapeMeta.browser.patched.clicks} clicks` : ''}</dd></div>
               <div><dt>runtime gemini</dt><dd>{tapeMeta.runtimeGemini ? 'yes' : 'no'}</dd></div>
               <div><dt>tape mode</dt><dd>{tapeMeta.generatedLive ? 'generated live' : 'reference replay'}</dd></div>
             </dl>

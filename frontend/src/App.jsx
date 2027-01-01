@@ -50,6 +50,7 @@ export default function App() {
   const player = useTapePlayer()
   const [tapeVersion, setTapeVersion] = useState(0)
   const [liveStatus, setLiveStatus] = useState('reference tape')
+  const [liveRunning, setLiveRunning] = useState(false)
   const [mode, setMode] = useState('stage')
   const stageRef = useRef(null)
   const tapeDocumentRef = useRef(null)
@@ -97,8 +98,9 @@ export default function App() {
   }, [player])
 
   const runLive = useCallback(async () => {
-    if (liveStatus === 'generating live tape') return
-    setLiveStatus('generating live tape')
+    if (liveRunning) return
+    setLiveRunning(true)
+    setLiveStatus('generating live tape · accepted')
     try {
       const response = await fetch('/api/matches', {
         method: 'POST',
@@ -113,6 +115,9 @@ export default function App() {
         const poll = await fetch(`/api/matches/${started.id}`)
         if (!poll.ok) throw new Error(`match poll failed: ${poll.status}`)
         match = await poll.json()
+        if (match.status === 'running' && match.progress?.phase) {
+          setLiveStatus(`generating live tape · ${match.progress.phase}`)
+        }
         if (match.status === 'completed' || match.status === 'error') break
       }
       if (!match || match.status !== 'completed' || !match.tape) throw new Error(match?.error || 'match did not complete')
@@ -120,8 +125,10 @@ export default function App() {
       replay()
     } catch (error) {
       setLiveStatus(error instanceof Error ? error.message : 'live match failed')
+    } finally {
+      setLiveRunning(false)
     }
-  }, [installTape, liveStatus, replay])
+  }, [installTape, liveRunning, replay])
 
   useEffect(() => {
     const onKey = (event) => {

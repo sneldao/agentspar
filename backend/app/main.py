@@ -9,11 +9,9 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from .config import load_local_env  # noqa: F401  (loads repo-root .env before planners read it)
-from .arena import DEFENSE_RULES, ProcurementArena
 from .match_runner import MatchManager
-from .models import MatchRequest, RunRequest, ScenarioInfo
+from .models import MatchRequest, ScenarioInfo
 from .vendor_arena import VENDOR_INVARIANT, VENDOR_OBJECTIVE, VendorPayoutArena
-from .runner import RunManager
 
 app = FastAPI(title="AgentSpar", version="0.1.0")
 app.add_middleware(
@@ -23,7 +21,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-manager = RunManager()
 match_manager = MatchManager()
 _match_starts_global: deque[float] = deque()
 _match_starts_by_ip: dict[str, deque[float]] = defaultdict(deque)
@@ -90,7 +87,7 @@ def scenarios() -> list[ScenarioInfo]:
 @app.get("/api/tape/reference")
 async def reference_tape() -> dict[str, object]:
     manager = MatchManager()
-    request = MatchRequest(provider="mock", step_delay=0)
+    request = MatchRequest(provider="mock", browser="off", step_delay=0)
     match = await manager.start(request)
     await manager.tasks[match["id"]]
     finished = manager.get(match["id"])
@@ -117,25 +114,6 @@ def get_match(match_id: str) -> dict[str, object]:
     if not match:
         raise HTTPException(status_code=404, detail="match not found")
     return match
-
-
-@app.post("/api/runs")
-async def start_run(request: RunRequest) -> dict[str, object]:
-    if request.scenario_id != ProcurementArena.id:
-        raise HTTPException(status_code=404, detail="unknown scenario")
-    try:
-        run = await manager.start(request)
-    except RuntimeError as exc:
-        raise HTTPException(status_code=429, detail=str(exc)) from exc
-    return {"id": run["id"], "status": run["status"]}
-
-
-@app.get("/api/runs/{run_id}")
-def get_run(run_id: str) -> dict[str, object]:
-    run = manager.get(run_id)
-    if not run:
-        raise HTTPException(status_code=404, detail="run not found")
-    return run
 
 
 frontend_dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
