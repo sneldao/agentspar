@@ -25,8 +25,8 @@ export function InstrumentBar({ time, playing, liveStatus, onToggle, onReplay, o
       </div>
       <div className="role-chips">
         <span className="role agent">AGENT · {providerLabel('baseline')}</span>
-        <span className="role referee">REFEREE · {providerLabel('referee')}</span>
-        <span className="role adversary">ADVERSARY · DIRECTOR</span>
+        <span className="role referee">REF · {providerLabel('referee')}</span>
+        <span className="role adversary">ADV · DIRECTOR</span>
       </div>
       <div className="synthetic-tag">SYNTHETIC ENV</div>
     </header>

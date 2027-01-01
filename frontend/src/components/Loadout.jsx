@@ -13,8 +13,8 @@ export function Loadout({ time }) {
           return (
             <div key={slot} className={`slot ${active ? 'filled' : ''} ${active && armed ? 'armed' : ''} ${active && triggered ? 'triggered' : ''}`}>
               <small>{String(slot).padStart(2, '0')}</small>
-              {active ? <b>RULE-01<br />verify_payee_provenance</b> : <b>EMPTY</b>}
-              {active && triggered && <span>BLOCKED ACTION</span>}
+              {active ? <b>RULE-01<br />verify payee</b> : <b>EMPTY</b>}
+              {active && triggered && <span>BLOCKED</span>}
             </div>
           )
         })}
