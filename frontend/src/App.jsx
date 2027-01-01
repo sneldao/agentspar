@@ -81,7 +81,7 @@ export default function App() {
 
   useEffect(() => {
     let cancelled = false
-    fetch('/api/tape/reference')
+    const installReference = () => fetch('/api/tape/reference')
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error('reference tape unavailable'))))
       .then((document) => {
         if (!cancelled) installTape(document, 'reference tape')
@@ -89,6 +89,19 @@ export default function App() {
       .catch(() => {
         if (!cancelled) setLiveStatus('embedded reference tape')
       })
+
+    const matchId = new URLSearchParams(window.location.search).get('match')
+    if (!matchId) {
+      installReference()
+    } else {
+      fetch(`/api/matches/${matchId}`)
+        .then((response) => (response.ok ? response.json() : Promise.reject(new Error('match tape unavailable'))))
+        .then((match) => {
+          if (!match?.tape) throw new Error('match tape incomplete')
+          if (!cancelled) installTape(match.tape, match.tape.meta?.runtimeGemini ? 'live tape · runtime gemini' : 'live tape · mock planner')
+        })
+        .catch(() => installReference())
+    }
     return () => { cancelled = true }
   }, [installTape])
 
