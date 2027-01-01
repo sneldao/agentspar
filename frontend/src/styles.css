@@ -712,3 +712,90 @@ button { font: inherit; color: inherit; }
   }
   .stage-status { text-align: left; }
 }
+
+.receipt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 12px 0;
+  max-height: 250px;
+  overflow: auto;
+}
+
+.receipt-row {
+  border: 1px solid rgba(242, 236, 225, 0.11);
+  background: rgba(242, 236, 225, 0.035);
+  padding: 8px;
+  display: grid;
+  gap: 3px;
+}
+
+.receipt-row code,
+.receipt-row small {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.receipt-row b {
+  color: var(--paper);
+  font-size: 12px;
+}
+
+.receipt-row span {
+  color: var(--amber);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.control-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.control-grid span {
+  border: 1px solid rgba(242, 236, 225, 0.15);
+  padding: 4px 6px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.control-grid .control-on {
+  color: var(--green);
+  border-color: rgba(46, 230, 168, 0.38);
+  background: rgba(46, 230, 168, 0.07);
+}
+
+.control-grid .control-off {
+  color: var(--muted);
+  opacity: 0.65;
+}
+
+/* Prevent evidence JSON and seed artifacts from expanding the instrument beyond the viewport. */
+.seed-card,
+.evidence-panel,
+.mind-panel,
+.center-stage,
+.payment-pane,
+.patch-panel,
+.receipts-panel {
+  min-width: 0;
+}
+
+.seed-grid > *,
+.evidence-body,
+.cockpit > * {
+  min-width: 0;
+}
+
+.seed-card pre,
+.receipts-panel pre,
+.patch-panel pre {
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

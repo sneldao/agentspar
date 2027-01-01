@@ -11,3 +11,9 @@
 - `/stage.html` is a standalone cinematic artifact copied from `frontend/public` into `frontend/dist`; FastAPI must serve it explicitly before the SPA catch-all.
 - The cinematic iframe listens for `agentspar:tape` postMessage documents and updates provenance/captions from tape events.
 - Heavy browser/runtime validation should run remotely (Daytona) where possible rather than downloading browser runtimes locally.
+
+## Remote browser validation
+
+- Daytona sandbox `agentspar` is for Playwright/browser-heavy validation. Prefer it over local browser downloads.
+- Debian trixie needed manual Chromium libraries rather than `playwright install-deps` for playwright 1.49.1; after `python -m playwright install chromium`, install: `libnss3 libnspr4 libdbus-1-3 libatk1.0-0 libatk-bridge2.0-0 libatspi2.0-0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libdrm2 libxkbcommon0 libasound2 libcups2 fonts-liberation`.
+- Remote validation command shape: `PYTHONPATH=backend python -m pytest -q`, then run `MatchRequest(provider="mock", browser="playwright", step_delay=0)` and assert both side browser adapters report `adapter: playwright`.

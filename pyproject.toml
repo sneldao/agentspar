@@ -9,6 +9,7 @@ dependencies = [
   "uvicorn[standard]==0.58.0",
   "pydantic==2.14.4",
   "google-genai==3.12.0",
+  "playwright==1.49.1",
 ]
 
 [dependency-groups]
@@ -20,3 +21,11 @@ dev = [
 [tool.pytest.ini_options]
 pythonpath = ["backend"]
 testpaths = ["backend/tests"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = {"" = "backend"}
+packages = ["app"]

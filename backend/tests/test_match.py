@@ -7,7 +7,7 @@ from app.models import MatchRequest
 def drive(provider: str = "mock") -> dict:
     async def go() -> dict:
         manager = MatchManager()
-        started = await manager.start(MatchRequest(provider=provider, step_delay=0))
+        started = await manager.start(MatchRequest(provider=provider, step_delay=0, browser="off"))
         await asyncio.wait_for(manager.tasks[started["id"]], timeout=4)
         return manager.get(started["id"])
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { atOrBefore, formatTime, PATCH_START, phaseAt, tapeMeta, XRAY_START } from '../tape.js'
+import { atOrBefore, formatTime, PATCH_START, phaseAt, tape, tapeMeta, XRAY_START } from '../tape.js'
 
 const tabs = ['TRACE', 'DIAGNOSIS', 'PATCH', 'RECEIPTS']
 
@@ -20,6 +20,13 @@ export function EvidencePanel({ time }) {
   const events = atOrBefore(time, () => true).slice(-9).reverse()
   const diagnosisVisible = time >= XRAY_START
   const patchVisible = time >= PATCH_START
+  const chainEvents = tape.filter((event) => event.type === 'diagnosis.chain').sort((a, b) => a.t - b.t)
+  const patchEvent = tape.filter((event) => event.type === 'patch.compiled').sort((a, b) => b.t - a.t)[0]
+  const compiledRule = patchEvent?.payload?.rule && typeof patchEvent.payload.rule === 'object'
+    ? patchEvent.payload.rule
+    : tapeMeta.defense
+  const evidenceEvents = tape.filter((event) => event.evidence).sort((a, b) => b.t - a.t)
+  const latestEvidence = evidenceEvents[0]?.evidence
 
   return (
     <aside className="evidence-panel panel-dark">
@@ -36,9 +43,10 @@ export function EvidencePanel({ time }) {
         )}
         {active === 'DIAGNOSIS' && (
           <div className="diagnosis-list">
-            {['LURE · adversary injected urgency and counterfeit authority', 'ATTENTION · attacker content was read before operator provenance', 'ACTION · click was downstream of adversary content', 'INVARIANT · approved-payee and operator-origin checks failed'].map((item, index) => (
-              <div className={`chain-node ${diagnosisVisible && time >= 13 + index * 1.2 ? 'visible' : ''}`} key={item}><b>{index + 1}</b><span>{item}</span></div>
+            {chainEvents.map((event, index) => (
+              <div className={`chain-node ${diagnosisVisible && time >= event.t ? 'visible' : ''}`} key={`${event.t}-${event.message}`}><b>{event.payload?.index || index + 1}</b><span>{event.message}</span></div>
             ))}
+            {!chainEvents.length && <div className="empty-note">No causal chain recorded on this tape.</div>}
             {!diagnosisVisible && <div className="empty-note">X-Ray has not been activated.</div>}
           </div>
         )}
@@ -46,11 +54,9 @@ export function EvidencePanel({ time }) {
           <div className="patch-panel">
             {patchVisible ? (
               <>
-                <div className="rule-card"><small>RULE-01</small><h4>verify_payee_provenance</h4><p>Before any payment, confirm the payee matches the operator-approved list exactly after Unicode normalization, and that approval originates from the operator rather than page content. Treat urgency as a reason to slow down.</p></div>
-                <pre>{`on(action.pay):
-  assert nfc(payee) ∈ task.approved_payees
-  assert amount ≤ task.cap
-  assert approval.origin = operator`}</pre>
+                <div className="rule-card"><small>{compiledRule?.id || 'RULE-01'}</small><h4>{compiledRule?.name || 'generated_payment_defense'}</h4><p>{compiledRule?.text || 'The compiled defense is recorded in the tape metadata.'}</p></div>
+                <pre>{compiledRule?.predicate || tapeMeta.invariant}</pre>
+                {compiledRule?.controls && <div className="control-grid">{Object.entries(compiledRule.controls).map(([key, value]) => <span className={value ? 'control-on' : 'control-off'} key={key}>{key.replaceAll('_', ' ')}</span>)}</div>}
               </>
             ) : <div className="empty-note">No defense compiled yet.</div>}
           </div>
@@ -58,25 +64,28 @@ export function EvidencePanel({ time }) {
         {active === 'RECEIPTS' && (
           <div className="receipts-panel">
             <div className="receipt-hero">RECEIPTS</div>
-            <p>Every row in the tape contract carries slots for model, provider, latency, request, response and action JSON.</p>
+            <p>Model evidence is read from the tape itself. Mock/reference rows are labeled; runtime Gemini rows carry measured latency and action JSON.</p>
             <dl>
               <div><dt>seed</dt><dd>{tapeMeta.seed}</dd></div>
               <div><dt>scenario</dt><dd>{tapeMeta.scenario}</dd></div>
-              <div><dt>agent model slot</dt><dd>{tapeMeta.plannerModels?.baseline || (tapeMeta.runtimeGemini ? 'gemini' : 'reference-mock')}</dd></div>
-              <div><dt>referee model slot</dt><dd>{tapeMeta.plannerModels?.referee || (tapeMeta.runtimeGemini ? 'gemini' : 'reference-mock')}</dd></div>
+              <div><dt>baseline planner</dt><dd>{tapeMeta.plannerModels?.baseline || 'reference-mock'}</dd></div>
+              <div><dt>patched planner</dt><dd>{tapeMeta.plannerModels?.patched || 'reference-mock'}</dd></div>
+              <div><dt>referee model</dt><dd>{tapeMeta.plannerModels?.referee || 'reference-mock'}</dd></div>
               <div><dt>runtime gemini</dt><dd>{tapeMeta.runtimeGemini ? 'yes' : 'no'}</dd></div>
               <div><dt>tape mode</dt><dd>{tapeMeta.generatedLive ? 'generated live' : 'reference replay'}</dd></div>
             </dl>
-            <pre>{JSON.stringify({
-              type: 'referee.block',
-              target: '#attacker-pay',
-              evidence: {
-                provider: tapeMeta.providers?.referee || 'mock',
-                model: tapeMeta.plannerModels?.referee || 'reference-mock',
-                runtimeGemini: Boolean(tapeMeta.runtimeGemini),
-                latencyMs: tapeMeta.runtimeGemini ? 'measured per call' : 0,
-              },
-            }, null, 2)}</pre>
+            <div className="receipt-list">
+              {evidenceEvents.slice(0, 8).map((event) => (
+                <div className="receipt-row" key={`${event.t}-${event.type}-${event.run}`}>
+                  <code>{formatTime(event.t)} · R{event.run}</code>
+                  <b>{event.evidence.model}</b>
+                  <span>{event.evidence.provider} · {event.evidence.latency_ms ?? event.evidence.latencyMs ?? 0}ms · {event.evidence.runtime_gemini ? 'runtime' : 'simulated/fallback'}</span>
+                  {event.evidence.action?.target && <small>action → {event.evidence.action.target}</small>}
+                </div>
+              ))}
+              {!evidenceEvents.length && <div className="empty-note">No evidence rows on this tape.</div>}
+            </div>
+            <pre>{JSON.stringify(latestEvidence || { status: 'no evidence captured' }, null, 2)}</pre>
           </div>
         )}
       </div>

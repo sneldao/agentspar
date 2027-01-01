@@ -21,6 +21,7 @@ class RunRequest(BaseModel):
 
 class MatchRequest(BaseModel):
     provider: Literal["auto", "mock", "gemini"] = "auto"
+    browser: Literal["auto", "playwright", "off"] = "auto"
     seed: int = Field(default=7741, ge=1, le=999999)
     max_steps: int = Field(default=8, ge=4, le=12)
     step_delay: float = Field(default=0.02, ge=0, le=1)

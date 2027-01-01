@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from .config import load_local_env  # noqa: F401  (loads repo-root .env before planners read it)
 from .arena import DEFENSE_RULES, ProcurementArena
 from .match_runner import MatchManager
 from .models import MatchRequest, RunRequest, ScenarioInfo
