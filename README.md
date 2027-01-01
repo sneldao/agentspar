@@ -109,7 +109,7 @@ Inside a Python 3.12 Linux sandbox with the repository at `/opt/agentspar`:
 ./deploy/daytona-run.sh
 ```
 
-The run script serves the built frontend and API on port `8080` by default. Expose that port with the Daytona CLI, for example:
+The run script serves the built frontend and API on port `8080` by default. Set `AGENTSPAR_BROWSER=playwright` in production to fail closed rather than silently falling back to the state-machine adapter. Expose that port with the Daytona CLI, for example:
 
 ```bash
 daytona sandbox port expose <sandbox-id> 8080 --public
@@ -166,4 +166,4 @@ Seeded tape document with evidence receipts
 
 ## Implementation disclosure
 
-This repository was started fresh for the hackathon. The UI design was informed by a separate Manus design exploration, but the implementation in this repository was written for AgentSpar during the hackathon. Generic open-source libraries and services are used, including FastAPI, React, Vite, Playwright, Three.js, GSAP, Google Fonts, and the Google GenAI SDK. Any hosted deployment uses server-side model credentials only.
+This repository was started fresh for the hackathon. The UI design was informed by a separate Manus design exploration, but the implementation in this repository was written for AgentSpar during the hackathon. Generic open-source libraries and services are used, including FastAPI, React, Vite, Playwright, Three.js, GSAP, IBM Plex, Instrument Serif, and the Google GenAI SDK. Three.js, GSAP, and the stage fonts are vendored under `frontend/public` with their upstream license/attribution terms so the deployed demo does not depend on third-party CDN availability. Any hosted deployment uses server-side model credentials only.

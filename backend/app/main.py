@@ -101,6 +101,9 @@ async def reference_tape() -> dict[str, object]:
 @app.post("/api/matches")
 async def start_match(match_request: MatchRequest, request: Request) -> dict[str, object]:
     check_match_rate_limit(request)
+    required_browser = os.environ.get("AGENTSPAR_BROWSER", "").strip().lower()
+    if required_browser in {"playwright", "off"} and match_request.browser == "auto":
+        match_request = match_request.model_copy(update={"browser": required_browser})
     try:
         match = await match_manager.start(match_request)
     except RuntimeError as exc:

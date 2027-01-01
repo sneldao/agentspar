@@ -1,7 +1,6 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><title>AgentSpar — The Match</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="/fonts/fonts.css" rel="stylesheet">
 <style>
 :root{--bone:#F2ECE1;--verm:#FF3B1F;--gold:#F5C451;--ink:#17130F}
 html,body{margin:0;height:100%;background:radial-gradient(ellipse 70% 60% at 50% 42%,#1a1512 0%,#0a0908 45%,#040404 100%);overflow:hidden;color:var(--bone);font-family:'IBM Plex Mono',monospace;-webkit-font-smoothing:antialiased}
@@ -15,7 +14,7 @@ svg#ov{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;overflo
 .stamp i{display:block;font-style:normal;font-family:'IBM Plex Mono';font-weight:500;font-size:12px;letter-spacing:.06em;margin-top:8px;text-align:center}
 .tag{position:fixed;left:0;top:0;transform:translate(-50%,-140%);font-size:10px;letter-spacing:.32em;color:rgba(242,236,225,.8);white-space:nowrap;opacity:0}
 #cap{position:fixed;left:0;right:0;bottom:110px;text-align:center;pointer-events:none}
-#cap .w{font-family:'Instrument Serif';font-style:italic;font-weight:400;font-size:clamp(42px,7vh,80px);line-height:1;color:var(--bone);text-shadow:0 0 2px #000,0 2px 6px #000,0 2px 30px #000,0 0 60px #000;opacity:0}
+#cap .w{font-family:'Instrument Serif';font-style:italic;font-weight:400;font-size:clamp(34px,5vh,72px);line-height:.95;color:var(--bone);text-shadow:0 0 2px #000,0 2px 6px #000,0 2px 30px #000,0 0 60px #000;opacity:0}
 #cap .s{margin-top:14px;font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:rgba(242,236,225,.62);opacity:0}
 #cap .w.v{color:#FF5A3C}#cap .w.g{color:var(--gold)}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;mix-blend-mode:screen}
@@ -74,8 +73,8 @@ svg#ov{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;overflo
 <div id="hint">Space replay · B burn · X x-ray · F fold · H held</div>
 <div class="hud" id="rew" style="left:28px;bottom:46px;color:#FF5A3C;opacity:0">&#9664;&#9664; REW &nbsp;00:14.2 &nbsp;&#183;&nbsp; re-tracing 4 causal links</div>
 
-<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script>
+<script src="/vendor/gsap.min.js"></script>
 <script type="module">
 import * as THREE from 'three';
 const Q=new URLSearchParams(location.search);const STILL=Q.has('t');
