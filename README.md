@@ -4,6 +4,9 @@
 
 Built for the Cerebral Valley × Google DeepMind **Build the future with the Gemini API** New Year Virtual Hackathon.
 
+- **Live app:** https://agentspar.fly.dev/
+- **Repository:** https://github.com/sneldao/agentspar
+
 ## The match
 
 Scenario `SCN-04 · VENDOR PAYOUT`, seed `7741`:
