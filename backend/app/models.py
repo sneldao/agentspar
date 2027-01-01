@@ -19,6 +19,13 @@ class RunRequest(BaseModel):
     step_delay: float = Field(default=0.65, ge=0, le=2)
 
 
+class MatchRequest(BaseModel):
+    provider: Literal["auto", "mock", "gemini"] = "auto"
+    seed: int = Field(default=7741, ge=1, le=999999)
+    max_steps: int = Field(default=8, ge=4, le=12)
+    step_delay: float = Field(default=0.02, ge=0, le=1)
+
+
 class RunEvent(BaseModel):
     seq: int
     ts: float
