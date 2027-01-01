@@ -149,10 +149,12 @@ export default function App() {
         else player.seek(12)
       } else if (mode === 'stage' && key === 'b') {
         stageCommand('burn'); handleStageBeat('burn')
-      } else if (mode === 'stage' && key === 'f') {
-        stageCommand('fold'); handleStageBeat('fold')
-      } else if (mode === 'stage' && key === 'h') {
-        stageCommand('held'); handleStageBeat('held')
+      } else if (key === 'f') {
+        if (mode === 'stage') { stageCommand('fold'); handleStageBeat('fold') }
+        else player.seek(18.6)
+      } else if (key === 'h') {
+        if (mode === 'stage') { stageCommand('held'); handleStageBeat('held') }
+        else player.seek(32.2)
       }
     }
     window.addEventListener('keydown', onKey)
@@ -202,6 +204,8 @@ export default function App() {
         <span>SPACE play/pause</span>
         <span>R replay</span>
         <span>X x-ray</span>
+        <span>F defense fold</span>
+        <span>H held</span>
         <span>No real sites, accounts, vendors, or payments.</span>
       </footer>
       <SeedLab />

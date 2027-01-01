@@ -851,3 +851,6 @@ button { font: inherit; color: inherit; }
   0%, 100% { opacity: .55; }
   50% { opacity: 1; }
 }
+
+.trace-pin.future { opacity: .28; }
+.trace-pin.future:hover { opacity: .75; }
