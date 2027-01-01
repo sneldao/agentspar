@@ -1,0 +1,18 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# python
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# node
+node_modules/
+frontend/dist/
+
+# local run artifacts
+*.log
+.DS_Store
