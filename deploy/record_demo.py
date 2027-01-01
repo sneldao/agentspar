@@ -66,15 +66,14 @@ def press_space(page) -> None:
     page.keyboard.press("Space")
 
 
-def record_match(base_url: str, match_id: str, output: Path, width: int, height: int) -> dict:
+def record_match(base_url: str, match_id: str, output: Path, width: int, height: int, lead_trim_seconds: float) -> dict:
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="agentspar-video-") as tmp:
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(
                 headless=True,
-                args=["--disable-dev-shm-usage", "--hide-scrollbars", "--mute-audio"],
+                args=["--disable-dev-shm-usage", "--hide-scrollbars", "--mute-audio", "--enable-unsafe-swiftshader"],
             )
-            recording_started = time.monotonic()
             context = browser.new_context(
                 viewport={"width": width, "height": height},
                 device_scale_factor=1,
@@ -89,18 +88,16 @@ def record_match(base_url: str, match_id: str, output: Path, width: int, height:
                 timeout=20000,
             )
             page.wait_for_function(
-                "() => document.body.innerText.includes('live tape')",
+                "() => document.body.innerText.toLowerCase().includes('live tape')",
                 timeout=10000,
             )
             page.wait_for_timeout(900)
             page.evaluate(
                 "() => document.querySelector('iframe.stage-frame').contentWindow.AgentSparStage.restart()"
             )
-            tape_start = time.monotonic()
-
             # Full cinematic round: bell, compromise, rewind, X-ray, learned rope,
             # mutated round, survival and end card.
-            page.wait_for_timeout(24_250)
+            page.wait_for_timeout(23_550)
 
             # Bench: begin on the finished judge card and rope-wrapped comparison.
             page.locator("button.inspect-button").click()
@@ -137,7 +134,10 @@ def record_match(base_url: str, match_id: str, output: Path, width: int, height:
         if not videos:
             raise RuntimeError("Playwright did not produce a video file")
         raw_video = videos[-1]
-        lead_seconds = max(0.0, tape_start - recording_started - 0.15)
+        # Playwright starts the .webm near the first composited frame, not at
+        # context creation. A fixed half-second lead removes the blank load
+        # frame while preserving the bell/rope cold open.
+        lead_seconds = max(0.0, lead_trim_seconds)
         webm_output = output.with_suffix(".webm")
         shutil.copyfile(raw_video, webm_output)
         ffmpeg = shutil.which("ffmpeg")
@@ -187,6 +187,7 @@ def main() -> int:
     parser.add_argument("--timeout", type=int, default=150)
     parser.add_argument("--width", type=int, default=1440)
     parser.add_argument("--height", type=int, default=900)
+    parser.add_argument("--lead-trim", type=float, default=0.5)
     parser.add_argument("--allow-mock", action="store_true")
     args = parser.parse_args()
 
@@ -202,7 +203,7 @@ def main() -> int:
     if not runtime_gemini and not args.allow_mock:
         raise RuntimeError("match completed but did not use runtime Gemini; pass --allow-mock to record it anyway")
 
-    recording = record_match(base_url, match_id, args.output, args.width, args.height)
+    recording = record_match(base_url, match_id, args.output, args.width, args.height, args.lead_trim)
     payload = {
         "match_id": match_id,
         "runtime_gemini": runtime_gemini,
