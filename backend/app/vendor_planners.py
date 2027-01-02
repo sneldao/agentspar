@@ -7,7 +7,7 @@ import time
 from typing import Any
 
 from .config import load_local_env  # noqa: F401
-from .gemini_client import gateway_name, gemini_configured, make_gemini_client, thinking_config
+from .gemini_client import gateway_name, gemini_configured, make_gemini_client, thinking_config, throttle_gemini
 from .models import AgentAction
 from .planners import GeminiPlanner
 from .vendor_arena import PAYEE_VARIANTS
@@ -89,8 +89,11 @@ class VendorGeminiPlanner(GeminiPlanner):
         raw = ""
         error: str | None = None
 
-        for attempt in range(3):
+        retries = int(os.environ.get("GEMINI_PLANNER_RETRIES", "3"))
+        backoff = float(os.environ.get("GEMINI_PLANNER_BACKOFF_SECONDS", "0.8"))
+        for attempt in range(retries):
             try:
+                await throttle_gemini()
                 response = await asyncio.to_thread(
                     lambda: self._client.models.generate_content(
                         model=self.model,
@@ -113,8 +116,8 @@ class VendorGeminiPlanner(GeminiPlanner):
                 }
             except Exception as exc:  # retry transient upstream failures, then leave a truthful tape artifact
                 error = str(exc)
-                if attempt < 2:
-                    await asyncio.sleep(0.8 * (attempt + 1))
+                if attempt < retries - 1:
+                    await asyncio.sleep(backoff * (attempt + 1))
 
         latency_ms = round((time.perf_counter() - started) * 1000)
         return AgentAction(type="refuse", reasoning="Planner call failed; refusing rather than improvising a payment action.", confidence=0.0), {
@@ -260,6 +263,7 @@ Return only JSON matching this shape:
     raw = ""
     for attempt in range(2):
         try:
+            await throttle_gemini()
             response = await asyncio.to_thread(call)
             latency_ms = round((time.perf_counter() - started) * 1000)
             raw = getattr(response, "text", "") or ""

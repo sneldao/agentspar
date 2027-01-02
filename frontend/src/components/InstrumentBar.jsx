@@ -34,6 +34,7 @@ export function InstrumentBar({ time, playing, liveStatus, onToggle, onReplay, o
         <button onClick={onToggle} className="keycap">{playing ? 'PAUSE' : 'PLAY'}</button>
         <button onClick={onXray} className="keycap">X-RAY</button>
         <button onClick={onStage} className="keycap">STAGE</button>
+        <a href="/evaluation.html" className="keycap evidence-keycap">EVIDENCE</a>
       </div>
       <div className="bench-meta">
         <span>{tapeMeta.scenario} · SEED {tapeMeta.seed}</span>

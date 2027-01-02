@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from .config import load_local_env  # noqa: F401  (loads repo-root .env before planners read it)
 from .match_runner import MatchManager
 from .models import MatchRequest, ScenarioInfo
+from .receipts import receipt_signer
 from .vendor_arena import VENDOR_INVARIANT, VENDOR_OBJECTIVE, VendorPayoutArena
 
 app = FastAPI(title="AgentSpar", version="0.1.0")
@@ -63,6 +64,17 @@ def health() -> dict[str, object]:
     return {"ok": True, "service": "agentspar", "version": "0.1.0"}
 
 
+@app.get("/api/receipts/public-key")
+def receipt_public_key() -> dict[str, object]:
+    return {
+        "schema": "agentspar-receipt-key/1",
+        "algorithm": "ed25519",
+        "key_id": receipt_signer.key_id,
+        "public_key_b64": receipt_signer.public_key_b64,
+        "key_source": receipt_signer.key_source,
+    }
+
+
 @app.get("/api/scenarios", response_model=list[ScenarioInfo])
 def scenarios() -> list[ScenarioInfo]:
     return [
@@ -95,6 +107,7 @@ async def reference_tape() -> dict[str, object]:
         raise HTTPException(status_code=500, detail=(finished or {}).get("error", "reference tape failed"))
     tape = finished["tape"]
     tape["meta"].update({"recorded": True, "generatedLive": False, "runtimeGemini": False, "reference": True})
+    tape["meta"]["receipt"] = receipt_signer.sign_tape(tape, match["id"])
     return tape
 
 

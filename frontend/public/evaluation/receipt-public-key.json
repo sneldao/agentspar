@@ -1,0 +1,7 @@
+{
+  "schema": "agentspar-receipt-key/1",
+  "algorithm": "ed25519",
+  "key_id": "b6beb74b685ba221ad63f4d2",
+  "public_key_b64": "iNr8lubEXS9UODyUqmxEimYH5ixd6Gf90rLg45HsVHQ=",
+  "note": "Public verification key only. Pin this key when verifying AgentSpar tape and evaluation receipts; it is not secret."
+}

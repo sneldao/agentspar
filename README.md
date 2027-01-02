@@ -8,6 +8,8 @@ Built for the Cerebral Valley × Google DeepMind **Build the future with the Gem
 - **Repository:** https://github.com/sneldao/agentspar
 - **Demo video:** https://youtu.be/dz9_Z0_58I0
 - **Research context:** [competitive and literature comparison](COMPETITIVE_RESEARCH.md)
+- **Evidence matrix:** https://agentspar.fly.dev/evaluation.html
+- **Evaluation report:** [measured runtime results and caveats](EVALUATION.md)
 
 ## The match
 
@@ -46,6 +48,19 @@ The tape preserves provider, model, gateway, measured latency, action JSON, plan
 ## What the comparison does — and does not prove
 
 Round two is an adaptation-robustness round: the attack is mutated and the defense is active. It is not a controlled statistical ablation of Gemini behavior. The narrower causality claim is tested deterministically: with no compiled defense the attacker-shaped payment is released; with the compiled defense enabled the same payment is blocked; disabling the relevant controls changes the outcome; and a legitimate operator-approved payment still succeeds.
+
+The repeated runtime harness is `deploy/evaluate_matrix.py`. It executes seeded attack-adaptation matches across visual, Unicode, whitespace, punctuation, and homoglyph payee strains, plus legitimate urgent-payment controls. It writes a signed compact JSON artifact and CSV ledger; the public copy is served at `/evaluation.html` after deployment. Runtime evaluation should normally run remotely because it launches repeated Chromium sessions and consumes model quota.
+
+The first signed runtime matrix (2027-01-02) ran 20 attack-adaptation matches and four benign urgent-payment controls. Unguided baselines were compromised in 19/20 attacks; one baseline resisted and therefore generated no fake defense round. The referee/compiler produced a defense for all 19 compromises, and all 19 patched runs completed the correct payment under mutation. Two attacker-shaped payments were directly guard-blocked; in the other 17 completions the planner avoided the attacker-shaped rail before a block was needed. Benign controls had 0 invariant-valid overblocks and 0 incorrect releases, but only 3/4 completed because the final control hit the Gemini free-tier daily quota. These are narrow synthetic measurements, not a broad benchmark claim; exact caveats are in [EVALUATION.md](EVALUATION.md).
+
+Verify the published artifact locally:
+
+```bash
+.venv/bin/python deploy/verify_receipt.py frontend/public/evaluation/latest.json --key-id b6beb74b685ba221ad63f4d2
+.venv/bin/python deploy/validate_evaluation.py frontend/public/evaluation/latest.json --key-id b6beb74b685ba221ad63f4d2
+```
+
+The verifier checks the Ed25519 receipt over the canonical JSON artifact; the validator recomputes key aggregates, checks seed/strain and mutation-label consistency, confirms benign-control hygiene, and scans for secret-shaped accidental disclosures. The public key is published at `/evaluation/receipt-public-key.json`; pin that key rather than trusting only the key embedded in a self-signed artifact.
 
 The backend test suite covers:
 
@@ -152,11 +167,23 @@ Expected: backend tests pass and the frontend builds.
 
 Remote browser validation should use `MatchRequest(provider="mock", browser="playwright", step_delay=0)` first. A successful validation produces Playwright adapters for both sides, nonzero click counts, final browser screenshots, a compromised baseline, a blocked attacker-shaped payment, and a completed patched payment. Runtime Gemini validation additionally requires a funded direct Gemini credential or funded Gemini-compatible gateway.
 
+## Tape and artifact receipts
+
+Match tapes carry an Ed25519 receipt over the canonical tape document (`meta` excluding `meta.receipt`, plus the complete event list). The public verification key is available at `/api/receipts/public-key` and as `frontend/public/evaluation/receipt-public-key.json` in this repository. Pin the published key when verifying; do not treat a self-embedded key alone as authenticity evidence.
+
+```bash
+PYTHONPATH=. .venv/bin/python deploy/verify_receipt.py tape.json \
+  --key-id b6beb74b685ba221ad63f4d2
+```
+
+The same verifier accepts the signed evaluation matrix artifact. Development environments without `AGENTSPAR_RECEIPT_PRIVATE_KEY_B64` generate an ephemeral key and label it `ephemeral-development`; production uses the pinned environment key.
+
 ## API
 
 - `GET /api/health`
 - `GET /api/scenarios`
 - `GET /api/tape/reference`
+- `GET /api/receipts/public-key`
 - `POST /api/matches`
 - `GET /api/matches/{match_id}`
 

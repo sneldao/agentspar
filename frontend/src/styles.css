@@ -674,7 +674,7 @@ button { font: inherit; color: inherit; }
   justify-content: center;
   gap: 6px;
 }
-.stage-actions button {
+.stage-actions button, .stage-actions a.evidence-link {
   border: 1px solid rgba(242,236,225,.16);
   background: rgba(4,4,4,.5);
   color: rgba(242,236,225,.82);
@@ -685,7 +685,7 @@ button { font: inherit; color: inherit; }
   letter-spacing: .08em;
   cursor: pointer;
 }
-.stage-actions button:hover {
+.stage-actions button:hover, .stage-actions a.evidence-link:hover {
   border-color: rgba(245,196,81,.6);
   color: var(--amber);
 }
@@ -886,3 +886,16 @@ button { font: inherit; color: inherit; }
 .payment-pane .stamp{left:16px}
 
 .ruling-score.held .flap-value i{color:var(--cure)}
+
+.keycap.evidence-keycap {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  color: var(--amber);
+}
+
+.stage-actions a.evidence-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}

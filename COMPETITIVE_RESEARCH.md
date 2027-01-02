@@ -10,7 +10,7 @@ Method: Tavily-assisted discovery followed by primary-source checks against arXi
 3. **AgentSpar is narrower than the serious benchmarks.** It currently evaluates one synthetic payment scenario with bounded seed variants. It is not yet a statistical benchmark, a general security suite, or a production runtime firewall.
 4. **AgentSpar's defensible niche is inspectable adversarial training, not benchmark breadth.** Its distinctive loop is: attack in a browser → deterministic transaction-invariant failure → causal diagnosis → bounded defense compilation → adversary mutation → rerun → forensic/cinematic evidence.
 5. **The closest research competitor is DoomArena; the closest defense concept is CaMeL; the closest OSS production concepts are Pipelock and Adrian.** AgentSpar should position itself as a gym and evidence instrument that complements those systems rather than claiming to replace them.
-6. **The strongest near-term credibility upgrade is measurement.** Repeated seeds, benign controls, multiple planner models, exported aggregate metrics, and false-positive rates would move AgentSpar from a compelling demonstration toward a benchmark artifact.
+6. **The first credibility upgrade has now landed.** Since this landscape note was drafted, AgentSpar added a repeated signed runtime matrix, benign controls, exported aggregate metrics, and independently verifiable Ed25519 artifact receipts. See `EVALUATION.md`. The remaining measurement gaps are broader threat dimensions, confidence intervals, multi-model comparison, and scenario breadth.
 
 ## Where AgentSpar sits
 
@@ -117,7 +117,7 @@ Claims to avoid or qualify:
 - “Verifies learned defenses” without qualification. Better: “exercises a bounded defense under mutation” or “tests whether the defense holds in the rerun.”
 - “Proves robustness.” One seed or one tape cannot prove robustness.
 - “Production agent firewall.” AgentSpar is not inline production infrastructure.
-- “Novel signed forensic evidence.” Pipelock already emphasizes mediator-signed receipts; AgentSpar's receipts are currently evidence views, not independently verifiable signed artifacts.
+- “Novel signed forensic evidence.” Pipelock already emphasizes mediator-signed receipts. AgentSpar now has independently verifiable Ed25519 tape/artifact receipts, but should present them as an implementation of a known good idea rather than a novel invention.
 - “General prompt-injection defense.” The guard is domain/payment-specific and intentionally bounded.
 
 ## Main gaps and what would close them
@@ -143,8 +143,9 @@ This framing strengthens rather than weakens the project because it shows awaren
 
 ## Highest-value next experiments
 
-1. **20-run matrix:** 5 payee strains × 4 seeds, baseline vs defended, with benign controls. Export CSV and aggregate metrics.
+1. **Threat-dimension expansion:** add amount-inflation and isolated operator-impersonation strains so each executable control is behaviorally stress-tested.
 2. **One comparison integration:** run or inspect one AgentDojo banking-style task and document conceptual mapping to AgentSpar's payment invariants.
-3. **Signed receipt prototype:** sign guard decisions and tape digests; provide a CLI verifier.
-4. **Second scenario:** vendor-change or refund-manipulation scenario that reuses the payment invariant machinery but changes UI/social-engineering surface.
-5. **Benchmark-style report page:** static public page/table generated from real runs, separate from the cinematic demo.
+3. **Second scenario:** vendor-change or refund-manipulation scenario that reuses the payment invariant machinery but changes UI/social-engineering surface.
+4. **Multi-model/repeated confidence intervals:** extend beyond the first 20-match matrix and report uncertainty rather than point estimates alone.
+
+Completed since the first version of this note: the 20-match/four-control matrix, CSV/JSON export, public evidence page, and signed receipt verifier.

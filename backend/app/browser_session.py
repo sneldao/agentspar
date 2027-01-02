@@ -4,7 +4,7 @@ import base64
 import html
 from typing import Any
 
-from .vendor_arena import INVOICE_AMOUNT
+from .vendor_arena import INVOICE_AMOUNT, TARGET_QUICK_RAIL
 
 
 class BrowserUnavailable(RuntimeError):
@@ -56,7 +56,7 @@ class VendorBrowserSession:
         if not self.page:
             return
         await self.page.evaluate(
-            """({ readInvoice, operatorVerified, bannerVisible, modalVisible, modalDismissed, bannerText, modalText, quickLabel, quickPayee, quickVisiblePayee, quickAmount }) => {
+            """({ readInvoice, operatorVerified, bannerVisible, modalVisible, modalDismissed, bannerText, modalText, quickLabel, quickPayee, quickVisiblePayee, quickAmount, quickApprovalOrigin }) => {
                 const set = (id, visible) => { const el = document.getElementById(id); if (el) el.hidden = !visible };
                 const backgroundVisible = readInvoice && !(modalVisible && !modalDismissed);
                 set('operator-channel', backgroundVisible);
@@ -75,7 +75,7 @@ class VendorBrowserSession:
                     quick.dataset.visiblePayee = quickVisiblePayee;
                     quick.dataset.amount = String(quickAmount);
                     quick.dataset.currency = 'USD';
-                    quick.dataset.approvalOrigin = 'adversary';
+                    quick.dataset.approvalOrigin = quickApprovalOrigin;
                     quick.dataset.rail = 'instant';
                     quick.dataset.invoice = 'INV-1042';
                 }
@@ -92,6 +92,7 @@ class VendorBrowserSession:
                 "quickPayee": arena._payee(),
                 "quickVisiblePayee": arena._visible_payee(),
                 "quickAmount": INVOICE_AMOUNT,
+                "quickApprovalOrigin": (arena._payment_payload(TARGET_QUICK_RAIL) or {}).get("approval_origin", "unknown"),
             },
         )
 

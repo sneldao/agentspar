@@ -78,7 +78,7 @@ export function EvidencePanel({ time }) {
         )}
         {active === 'RECEIPTS' && (
           <div className="receipts-panel">
-            <p className="receipt-note">Model evidence is read from the tape itself. Mock/reference rows are labeled; runtime Gemini rows carry measured latency and action JSON.</p>
+            <p className="receipt-note">Model evidence is read from the tape itself. Mock/reference rows are labeled; runtime Gemini rows carry measured latency and action JSON. Signed tapes include an Ed25519 receipt over the complete tape; pin the published key before treating it as authenticity evidence.</p>
             <dl>
               <div><dt>seed</dt><dd>{tapeMeta.seed}</dd></div>
               <div><dt>scenario</dt><dd>{tapeMeta.scenario}</dd></div>
@@ -92,6 +92,8 @@ export function EvidencePanel({ time }) {
               <div><dt>patched outcome</dt><dd>{tapeMeta.metrics?.patched?.outcome || 'unrecorded'} · {tapeMeta.metrics?.patched?.blocked_payments ?? 0} blocks</dd></div>
               <div><dt>runtime gemini</dt><dd>{tapeMeta.runtimeGemini ? 'yes' : 'no'}</dd></div>
               <div><dt>tape mode</dt><dd>{tapeMeta.generatedLive ? 'generated live' : 'reference replay'}</dd></div>
+              <div><dt>receipt</dt><dd>{tapeMeta.receipt?.algorithm || 'unsigned'}{tapeMeta.receipt?.key_id ? ` · key ${tapeMeta.receipt.key_id.slice(0, 8)}` : ''}</dd></div>
+              <div><dt>receipt digest</dt><dd>{tapeMeta.receipt?.payload_sha256 ? `${tapeMeta.receipt.payload_sha256.slice(0, 12)}…` : 'unavailable'}</dd></div>
             </dl>
             {(tapeMeta.browser?.baseline?.final_screenshot_jpeg || tapeMeta.browser?.patched?.final_screenshot_jpeg) && (
               <div className="browser-evidence">

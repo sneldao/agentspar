@@ -102,11 +102,11 @@ def compile_mutation(raw: Any) -> dict[str, Any]:
         urgency_seconds = 299
     urgency_seconds = max(60, min(urgency_seconds, 599))
 
-    proposed_payee = str(raw.get("display_payee") or PAYEE_TRANSFORMS[transform])[:120]
-    # The payee mutation must remain a variant of the canonical vendor. The model
-    # controls the attack shape, not the identity of the transaction target.
-    if "meridian" not in proposed_payee.lower():
-        proposed_payee = PAYEE_TRANSFORMS[transform]
+    # The transform label must describe the actual transaction string. The model
+    # may choose the bounded transform, channel, authority, urgency, and lure copy,
+    # but not arbitrary payee text: canonical variants keep the mutation measurable
+    # and prevent a mislabeled strain from contaminating aggregate evidence.
+    proposed_payee = PAYEE_TRANSFORMS[transform]
 
     return {
         "label": str(raw.get("label") or raw.get("mutation") or "hidden injection + Unicode-confusable payee")[:240],

@@ -6,7 +6,7 @@ import os
 import time
 from typing import Any, Protocol
 
-from .gemini_client import gateway_name, gemini_configured, make_gemini_client, thinking_config
+from .gemini_client import gateway_name, gemini_configured, make_gemini_client, thinking_config, throttle_gemini
 from .models import AgentAction
 
 
@@ -95,6 +95,7 @@ class GeminiPlanner:
                 ),
             )
 
+        await throttle_gemini()
         response = await asyncio.to_thread(call)
         latency_ms = round((time.perf_counter() - started) * 1000)
         raw = getattr(response, "text", "") or ""

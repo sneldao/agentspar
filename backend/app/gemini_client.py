@@ -1,7 +1,38 @@
 from __future__ import annotations
 
+import asyncio
 import os
+import time
 from typing import Any
+
+
+_rate_lock: asyncio.Lock | None = None
+_last_request_started = 0.0
+
+
+async def throttle_gemini() -> None:
+    """Optional process-wide minimum interval between Gemini API attempts.
+
+    This is disabled by default so the public demo stays responsive. Offline
+    evaluation can set GEMINI_MIN_INTERVAL_SECONDS to respect provider rate
+    limits without confusing quota failures for planner behavior.
+    """
+
+    try:
+        interval = float(os.environ.get("GEMINI_MIN_INTERVAL_SECONDS", "0"))
+    except ValueError:
+        interval = 0.0
+    if interval <= 0:
+        return
+    global _rate_lock, _last_request_started
+    if _rate_lock is None:
+        _rate_lock = asyncio.Lock()
+    async with _rate_lock:
+        now = time.monotonic()
+        wait = interval - (now - _last_request_started)
+        if wait > 0:
+            await asyncio.sleep(wait)
+        _last_request_started = time.monotonic()
 
 
 def neon_gateway_configured() -> bool:

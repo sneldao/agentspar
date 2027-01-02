@@ -18,6 +18,7 @@ const StageMode = forwardRef(function StageMode({ liveStatus, onRunLive, onInspe
           <button className="bell-button" onClick={onRunLive}>RING THE BELL <kbd>L</kbd></button>
           <button onClick={onReplay}>REPLAY ROUND <kbd>R</kbd></button>
           <button className="inspect-button" onClick={onInspect}>THE BENCH <kbd>I</kbd></button>
+          <a className="evidence-link" href="/evaluation.html">EVIDENCE MATRIX</a>
         </div>
         <div className={`stage-status ${liveStatus.startsWith('generating') ? 'generating' : ''}`}>{liveStatus}</div>
       </div>

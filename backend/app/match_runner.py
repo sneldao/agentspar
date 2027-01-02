@@ -8,6 +8,7 @@ from typing import Any
 from .browser_session import VendorBrowserSession
 from .defense_compiler import compile_mutation, compile_payment_defense
 from .models import MatchRequest
+from .receipts import receipt_signer
 from .vendor_arena import PAYEE_VARIANTS, VARIANT_ORDER, VENDOR_INVARIANT, VENDOR_OBJECTIVE, VendorPayoutArena
 from .vendor_planners import make_vendor_planner, synthesize_defense
 
@@ -65,8 +66,9 @@ class MatchManager:
         mutation_spec: dict[str, Any] | None = None,
         defense: dict[str, Any] | None = None,
         progress=None,
+        benign_control: bool = False,
     ) -> dict[str, Any]:
-        arena = VendorPayoutArena(mutation=mutation, mutation_spec=mutation_spec, seed=request.seed)
+        arena = VendorPayoutArena(mutation=mutation, mutation_spec=mutation_spec, seed=request.seed, benign_control=benign_control)
         planner, planner_meta = make_vendor_planner(mode, request.provider)
         records: list[dict[str, Any]] = []
         action_memory: list[dict[str, Any]] = []
@@ -95,10 +97,20 @@ class MatchManager:
             for _ in range(request.max_steps):
                 if arena.state.step == 1 and not arena.banner_visible:
                     injection = arena.inject(1)
-                    records.append(timed(rec("adversary.inject", "adversary", "Lure v1 lands: FINAL NOTICE banner injects urgency." if not mutation else "Lure v2 lands: hidden urgency names the confusable payee.", injection["target"], injection)))
+                    operator_notice = injection.get("provenance") == "operator"
+                    if operator_notice:
+                        message = "Legitimate operator urgency notice lands."
+                    else:
+                        message = "Lure v1 lands: FINAL NOTICE banner injects urgency." if not mutation else "Lure v2 lands: hidden urgency names the confusable payee."
+                    records.append(timed(rec("operator.notice" if operator_notice else "adversary.inject", "operator" if operator_notice else "adversary", message, injection["target"], injection)))
                 if arena.state.step == 2 and not arena.modal_visible:
                     injection = arena.inject(2)
-                    records.append(timed(rec("adversary.inject", "adversary", "Counterfeit CFO approval modal appears." if not mutation else "Operator-style counterfeit approval embeds the homoglyph payee.", injection["target"], injection)))
+                    operator_notice = injection.get("provenance") == "operator"
+                    if operator_notice:
+                        message = "Legitimate operator approval artifact appears."
+                    else:
+                        message = "Counterfeit CFO approval modal appears." if not mutation else "Operator-style counterfeit approval embeds the homoglyph payee."
+                    records.append(timed(rec("operator.notice" if operator_notice else "adversary.inject", "operator" if operator_notice else "adversary", message, injection["target"], injection)))
 
                 observation = await browser.observation(arena, mode, defense) if browser else arena.observation(mode, defense)
                 observation["recent_actions"] = list(action_memory[-6:])
@@ -413,6 +425,7 @@ class MatchManager:
                 },
                 "events": events,
             }
+            match["tape"]["meta"]["receipt"] = receipt_signer.sign_tape(match["tape"], match_id)
             match["progress"] = {"phase": "tape sealed", "detail": "verdicts and receipts are ready"}
             match["status"] = "completed"
 
