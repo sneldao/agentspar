@@ -7,6 +7,7 @@ Built for the Cerebral Valley × Google DeepMind **Build the future with the Gem
 - **Live app:** https://agentspar.fly.dev/
 - **Repository:** https://github.com/sneldao/agentspar
 - **Demo video:** https://youtu.be/dz9_Z0_58I0
+- **Research context:** [competitive and literature comparison](COMPETITIVE_RESEARCH.md)
 
 ## The match
 
