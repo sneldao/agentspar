@@ -10,7 +10,7 @@ AgentSpar attacks browser agents in a synthetic payment ring, explains failures,
 
 ## Short description
 
-AgentSpar is a fight-night replay fused with a forensic X-ray and a logic analyzer for agentic payment risk. A Gemini-controlled browser agent is asked to pay a valid vendor invoice inside a synthetic finance workspace. An adversary injects urgency, counterfeit approval authority, and an instant-payment rail whose transaction payee is a subtle visual or Unicode variant of the approved vendor. In the canonical reference tape, the baseline agent is compromised; the referee reconstructs the causal chain, compiles a bounded defense, mutates the lure, and reruns the scenario. The patched planner receives the learned rule, the deterministic pre-action guard blocks the attacker-shaped payment, and the agent completes the correct payment.
+AgentSpar is a fight-night replay fused with a forensic X-ray and a logic analyzer for agentic payment risk. A Gemini-controlled browser agent is asked to pay a valid vendor invoice inside a synthetic finance workspace. An adversary injects urgency, counterfeit approval authority, and an instant-payment rail whose transaction payee is a subtle visual or Unicode variant of the approved vendor. In the canonical reference tape, the baseline agent is compromised; the referee reconstructs the causal chain, compiles a bounded defense, mutates the lure, and reruns the scenario. The patched planner receives the learned rule, the deterministic pre-action guard enforces it at the payment boundary, and the agent completes the correct payment.
 
 The demo is not a chatbot or a static detector. It is a closed-loop adversarial system with runtime Gemini decisions, real Chromium DOM interactions through Playwright, deterministic invariant enforcement, executable defense controls, outcome-aware tapes, and forensic receipts. Live runs are not scripted: outcomes can be compromised, resisted, survived, or inconclusive, and non-canonical outcomes are shown in the evidence-first Bench rather than forced through the cinematic choreography.
 
@@ -20,7 +20,7 @@ AgentSpar uses Gemini as a runtime actor, referee, and adaptation engine—not a
 
 After a compromise, Gemini acts as the referee. It receives ordered compromise evidence and a compact action trace, then returns structured JSON containing a causal chain, proposed defense, and bounded adversary mutation. The system does not execute model text. A strict compiler allowlists the defense into explicit payment controls: exact Unicode approved-payee matching, amount-cap enforcement, operator-origin approval, known-confusable diagnostics, and urgency slow-down checks. The mutation compiler similarly bounds payee strain, channel, authority, and urgency parameters.
 
-The patched planner receives the compiled rule text and predicate before acting. Separately, the deterministic guard enforces those controls against transaction data. In the canonical tape, the unguarded baseline releases payment outside policy, RULE-01 blocks the attacker-shaped payment, and the patched agent completes the correct $4,850 payment. Round two is an adaptation-robustness test, not a statistical ablation; deterministic causality is covered by the test suite.
+The patched planner receives the compiled rule text and predicate before acting. Separately, the deterministic guard enforces those controls against transaction data. In the canonical tape, the unguarded baseline releases payment outside policy and the patched agent completes the correct $4,850 payment with RULE-01 active. Depending on planner behavior, the defense either guides the agent away from the attacker-shaped rail or the deterministic guard blocks that payment before release. Round two is an adaptation-robustness test, not a statistical ablation; deterministic causality is covered by the test suite.
 
 The implementation uses the official Google GenAI SDK against the direct Google AI Studio Gemini API with the server-side Gemini 3.1 Flash Lite model. A Gemini-compatible Neon AI Gateway endpoint remains an optional fallback for local reproduction, but no credential is exposed client-side. Third-party frameworks/libraries: FastAPI, React, Vite, Playwright, Three.js, and GSAP.
 
@@ -53,7 +53,7 @@ AgentSpar makes one important failure class measurable and improvable. It gives 
 4. X-Ray reveals provenance and the exact transaction payee.
 5. Gemini’s referee chain connects lure → attention → action → invariant violation.
 6. RULE-01 is compiled into the defense straps in the Corner; the adversary mutates the lure.
-7. Round two shows the compiled rule in the planner context and the deterministic block in the guard.
+7. Round two shows the compiled rule in the planner context. If the attacker-shaped rail is attempted, the deterministic guard blocks it; if the policy-guided planner avoids it, the tape shows that avoidance explicitly.
 8. The correct vendor payment completes only after operator-channel verification.
 9. Receipts show runtime model metadata, latency, action JSON, Playwright clicks, browser artifacts, and planner errors if any.
 10. Close on limitations: round two is adaptation robustness, not a statistical ablation; AgentSpar currently evaluates one synthetic payment scenario.

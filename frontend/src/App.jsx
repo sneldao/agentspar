@@ -25,7 +25,6 @@ function canonicalCinematicTape(document) {
     ['adversary.inject', '#approval-artifact', 1],
     ['agent.action', '#rail-instant', 1],
     ['invariant.violated', '#invariant-tape', 1],
-    ['referee.block', '#rail-instant', 2],
     ['agent.action', '#operator-channel', 2],
     ['agent.action', '#rail-normal', 2],
     ['invariant.held', '#invariant-tape', 2],

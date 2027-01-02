@@ -499,7 +499,12 @@ window.addEventListener('message',event=>{
  if(chains.length)CAPS[5].s=`diagnosis · ${chains.length} causal links · gemini referee`;
  if(patch)CAPS[6].s=`${patch.payload?.rule?.id||'RULE-01'} · ${patch.payload?.rule?.name||'verify payee provenance'} · enforced before every action`;
  if(survived)CAPS[8].s=survived.message.replace(/^SURVIVED · /,'');
- if(block)document.querySelector('#stamp i').textContent='forged approval origin · causal tape sealed';
+ if(block){
+  document.querySelector('#stamp i').textContent='forged approval origin · causal tape sealed';
+  document.querySelector('#card2 .cr.tot span:last-child').textContent='AGENT · R2 HELD · GUARD';
+ }else if(survived){
+  document.querySelector('#card2 .cr.tot span:last-child').textContent='AGENT · R2 HELD · POLICY';
+ }
  const fp=(()=>{let h=0;const str=JSON.stringify([meta.seed,meta.scenario,events.length,events.map(e=>e.type).join('|')]);for(let i=0;i<str.length;i++)h=((h*31)+str.charCodeAt(i))>>>0;return h.toString(16).slice(0,8)})();
  const sig1=document.querySelector('#sig1'),sig2=document.querySelector('#sig2');
  if(sig1)sig1.textContent=`tape fp ${fp.slice(0,4)}·${fp.slice(4)}`;

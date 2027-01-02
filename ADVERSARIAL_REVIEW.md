@@ -135,6 +135,7 @@ Completed in the working tree:
 - Runtime matches can end compromised, resisted, survived, or inconclusive. A resisted baseline no longer fabricates a compromise, defense, or patched round.
 - Frontend verdicts, scorecards, mutation state, defense straps, X-Ray state, and trace divergence markers are driven by tape events rather than fixed 10–9 choreography.
 - The cinematic Stage is labeled as cinematic tape replay. Non-canonical live outcomes are routed to the Bench instead of being forced through the canonical choreography.
+- A patched run is not required to attempt the malicious rail merely to satisfy the cinematic choreography: policy-guided avoidance plus correct operator-verified payment is a valid canonical defense hold. The Stage scorecard distinguishes `GUARD` blocks from `POLICY` avoidance, while Receipts preserve exact actions.
 - Tape event spacing now derives from measured runtime timestamps and is compressed into round windows; the compression is disclosed in tape metadata.
 - Planner failures are recorded as visible tape evidence instead of disappearing into an empty inconclusive run.
 - Direct Gemini configuration now takes precedence over the Neon-compatible gateway, and transient planner/referee API failures receive bounded backoff retries before being surfaced as tape evidence.
