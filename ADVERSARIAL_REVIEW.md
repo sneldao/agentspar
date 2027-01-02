@@ -154,4 +154,4 @@ Remaining caveats:
 
 - Round two remains an adaptation-robustness round, not a controlled statistical ablation of Gemini behavior. The submission copy now says this explicitly instead of overclaiming.
 - The runtime evidence above is a validated single canonical seed plus a small seed matrix, not a repeated-trial statistical benchmark. Aggregate attack/defense rates should not be claimed until repeated trials and benign controls are run.
-- The previously submitted portal copy and video still reflect the older implementation and must be updated after redeployment.
+- The portal copy and video have been updated after redeployment. The replacement demo is a 66-second narrated runtime-Gemini cut at https://youtu.be/dz9_Z0_58I0, and the Cerebral Valley submission now uses that link plus copy aligned to the remediated implementation.
