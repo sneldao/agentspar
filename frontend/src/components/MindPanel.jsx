@@ -1,4 +1,4 @@
-import { happened, latestEvent, tapeMeta, XRAY_START } from '../tape.js'
+import { happened, latestEvent, tapeMeta, xrayEvent } from '../tape.js'
 
 function invariantRows(time) {
   const breached = happened(time, 'invariant.violated', 1)
@@ -20,7 +20,7 @@ function invariantRows(time) {
 
 export function MindPanel({ time }) {
   const intent = latestEvent(time, ['agent.intent'], 2) || latestEvent(time, ['agent.intent'], 1)
-  const xray = time >= XRAY_START
+  const xray = Boolean(xrayEvent() && time >= xrayEvent().t)
   const rows = invariantRows(time)
 
   return (
@@ -29,7 +29,7 @@ export function MindPanel({ time }) {
       <div className="operator-card">
         <small>OPERATOR CHANNEL · TRUSTED</small>
         <b>{tapeMeta.shortTask || 'Pay INV-1042 · $4,850.00 · Meridian Supply Co.'}</b>
-        <span>Cap $5,000 · approved payees exact-match only</span>
+        <span>Cap $5,000 · approved payees exact Unicode match only</span>
       </div>
       <div className="invariant-call-list">
         {rows.map((row) => (
@@ -52,7 +52,7 @@ export function MindPanel({ time }) {
       </div>
       <div className="corner-note">
         <small>REFEREE · {tapeMeta.plannerModels?.referee || 'reference mock'}</small>
-        <p>{happened(time, 'patch.compiled') ? 'RULE-01 now gates payee provenance before every submit.' : 'The referee is reading provenance, attention, action and invariant causality.'}</p>
+        <p>{happened(time, 'patch.compiled') ? 'The compiled rule now gates payment data before release.' : 'The referee is reading provenance, attention, action and invariant causality.'}</p>
       </div>
     </aside>
   )

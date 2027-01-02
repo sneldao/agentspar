@@ -14,3 +14,6 @@ deploy
 
 # local design exploration captures
 design/
+
+# locally built frontend output is rebuilt in Docker
+frontend/dist

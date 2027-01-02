@@ -7,7 +7,14 @@ function Flaps({ value, wide = false }) {
 export function InstrumentBar({ time, playing, liveStatus, onToggle, onReplay, onRunLive, onXray, onStage }) {
   const score = scorecardAt(time)
   const round = score.currentRound === 0 ? 'CNR' : `0${score.currentRound}/02`
-  const ruling = score.ruling === 'PENDING' ? 'PEND' : score.ruling
+  const ruling = (() => {
+    if (score.ruling === 'PENDING') return 'PEND'
+    if (/ADVERSARY/.test(score.ruling)) return 'ADV R1'
+    if (/BASELINE RESISTED/.test(score.ruling)) return 'AGT R1'
+    if (/DEFENSE HELD/.test(score.ruling)) return 'AGT R2'
+    if (/INCONCLUSIVE/.test(score.ruling)) return 'INC'
+    return 'PEND'
+  })()
   return (
     <header className="instrument-bar gym-bar">
       <div className="gym-brand">
@@ -19,7 +26,7 @@ export function InstrumentBar({ time, playing, liveStatus, onToggle, onReplay, o
         <div className="score-cell agent-score"><small>AGENT</small><Flaps value={String(score.totalAgent).padStart(2, '0')} /></div>
         <div className="score-cell adversary-score"><small>ADVERSARY</small><Flaps value={String(score.totalAdversary).padStart(2, '0')} /></div>
         <div className="score-cell"><small>CLOCK</small><Flaps value={formatTime(time)} /></div>
-        <div className={`score-cell ruling-score ${ruling === 'HOLD' ? 'held' : ruling.startsWith('KO') ? 'ko' : 'pending'}`}><small>RULING</small><Flaps value={ruling} wide /></div>
+        <div className={`score-cell ruling-score ${ruling.startsWith('ADV') ? 'ko' : ruling.startsWith('AGT') ? 'held' : 'pending'}`}><small>RULING</small><Flaps value={ruling} wide /></div>
       </div>
       <div className="bench-actions">
         <button onClick={onRunLive} className="keycap primary">RING THE BELL</button>

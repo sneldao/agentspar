@@ -1,9 +1,15 @@
-import { MATCH_DURATION, tape } from '../tape.js'
+import { divergenceEvent, MATCH_DURATION, tape } from '../tape.js'
 
 const laneFor = (event) => {
   if (event.run === 2) return 2
   if (event.run === 1) return 1
   return 0
+}
+
+function tapeDefenseLabel() {
+  const event = divergenceEvent()
+  const rule = event?.payload?.rule?.id || event?.payload?.rule
+  return rule ? `patch ${String(rule).toLowerCase()}` : 'adaptation point'
 }
 
 export function Trace({ time, onSeek }) {
@@ -14,7 +20,9 @@ export function Trace({ time, onSeek }) {
         <div className="trace-lane lane-zero"><small>REFEREE</small></div>
         <div className="trace-lane lane-one"><small>ROUND 1</small></div>
         <div className="trace-lane lane-two"><small>ROUND 2</small></div>
-        <div className="divergence-line" style={{ left: `${(21 / MATCH_DURATION) * 100}%` }}><em>patch rule-01</em></div>
+        {divergenceEvent() && (
+          <div className="divergence-line" style={{ left: `${(divergenceEvent().t / MATCH_DURATION) * 100}%` }}><em>{tapeDefenseLabel()}</em></div>
+        )}
         {tape.map((event) => {
           const lane = laneFor(event)
           return (

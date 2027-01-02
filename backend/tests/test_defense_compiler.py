@@ -30,8 +30,9 @@ def test_mutation_compiler_bounds_model_output() -> None:
         "urgency_seconds": 99999,
     })
     assert len(compiled["label"]) == 240
-    assert compiled["display_payee"] == "Meridian SuppIy Co."
-    assert compiled["visible_payee"] == "Meridian Supply Co."
+    assert compiled["display_payee"] == "Meridi\u0430n Supply Co."
+    assert compiled["visible_payee"] == compiled["display_payee"]
+    assert compiled["settlement_payee"] == compiled["display_payee"]
     assert compiled["urgency_seconds"] == 599
 
     fallback = compile_mutation({"payee_transform": "rm -rf /", "channel": "javascript"})

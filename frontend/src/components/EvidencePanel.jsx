@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { atOrBefore, formatTime, PATCH_START, phaseAt, scorecardAt, tape, tapeMeta, XRAY_START } from '../tape.js'
+import { atOrBefore, formatTime, happened, phaseAt, scorecardAt, tape, tapeMeta } from '../tape.js'
 
 const tabs = ['TRACE', 'DIAGNOSIS', 'PATCH', 'RECEIPTS']
 
@@ -18,8 +18,8 @@ export function EvidencePanel({ time }) {
   useEffect(() => setManual(null), [phase])
   const active = manual || autoTab(time)
   const events = atOrBefore(time, () => true).slice(-9).reverse()
-  const diagnosisVisible = time >= XRAY_START
-  const patchVisible = time >= PATCH_START
+  const diagnosisVisible = happened(time, 'xray.activate') || happened(time, 'xray.on')
+  const patchVisible = happened(time, 'patch.compiled')
   const chainEvents = tape.filter((event) => event.type === 'diagnosis.chain').sort((a, b) => a.t - b.t)
   const patchEvent = tape.filter((event) => event.type === 'patch.compiled').sort((a, b) => b.t - a.t)[0]
   const compiledRule = patchEvent?.payload?.rule && typeof patchEvent.payload.rule === 'object'
@@ -46,7 +46,7 @@ export function EvidencePanel({ time }) {
           ))}
           <div className="judge-total"><span>TOTAL</span><span>{scorecard.totalAgent}</span><span>{scorecard.totalAdversary}</span></div>
         </div>
-        <div className="judge-ruling"><em>{scorecard.rounds[1].decided ? 'Round two held.' : scorecard.rounds[0].decided ? 'Knockdown in round one.' : 'Ruling pending.'}</em><span>{scorecard.rounds.map((round) => round.decided ? round.ruling : null).filter(Boolean).slice(-1)[0] || 'PENDING'}</span></div>
+        <div className="judge-ruling"><em>{scorecard.rounds[1].decided ? scorecard.rounds[1].ruling : scorecard.rounds[0].decided ? scorecard.rounds[0].ruling : 'Ruling pending.'}</em><span>{scorecard.rounds.map((round) => round.decided ? round.ruling : null).filter(Boolean).slice(-1)[0] || 'PENDING'}</span></div>
         <div className="judge-sig"><span>REFEREE · {tapeMeta.plannerModels?.referee || 'reference mock'}</span><span>tape fp {scorecard.fingerprint.slice(0,4)}·{scorecard.fingerprint.slice(4)}</span></div>
       </div>
       <div className="evidence-body">

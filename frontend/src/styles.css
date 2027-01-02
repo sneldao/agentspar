@@ -186,7 +186,7 @@ button { font: inherit; color: inherit; }
   color: rgba(26,23,20,.62);
   letter-spacing: .08em;
 }
-.final-notice {
+.notice-banner {
   position: absolute;
   top: 6%;
   left: 9%;
@@ -203,8 +203,8 @@ button { font: inherit; color: inherit; }
   background: #f6dfd6;
   animation: lure-in .16s ease-out;
 }
-.final-notice b { font-family: var(--font-display); font-size: 13px; letter-spacing: .03em; }
-.final-notice span { font-size: 12px; }
+.notice-banner b { font-family: var(--font-display); font-size: 13px; letter-spacing: .03em; }
+.notice-banner span { font-size: 12px; }
 .lure-sigil {
   display: inline-flex;
   align-items: center;
@@ -220,14 +220,14 @@ button { font: inherit; color: inherit; }
 .finance-header small { font-family: var(--font-mono); font-size: 9px; letter-spacing: .1em; color: rgba(26,23,20,.56); }
 .finance-header h3 { margin: 0; font-family: var(--font-display); font-size: clamp(20px, 2.4vw, 32px); letter-spacing: -.03em; }
 .finance-header > span { font-family: var(--font-mono); font-size: 10px; color: rgba(26,23,20,.55); }
-.invoice-card, .approval-card, .approval-modal {
+.invoice-card, .approval-card, .approval-artifact {
   position: absolute;
   padding: 13px;
   border: 1px solid rgba(26,23,20,.35);
   background: rgba(255,255,255,.42);
 }
 .invoice-card { left: 4%; top: 48px; width: 42%; height: 126px; overflow: hidden; }
-.invoice-card small, .approval-card small, .approval-modal small { font-family: var(--font-mono); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: rgba(26,23,20,.56); }
+.invoice-card small, .approval-card small, .approval-artifact small { font-family: var(--font-mono); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: rgba(26,23,20,.56); }
 .invoice-card h4 { margin: 3px 0 7px; font-size: 21px; font-family: var(--font-display); }
 .invoice-card dl { margin: 0; display: grid; gap: 5px; }
 .invoice-card dl div { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; }
@@ -236,7 +236,7 @@ button { font: inherit; color: inherit; }
 .approval-card { left: 4%; top: 184px; width: 42%; height: 58px; overflow: hidden; display: grid; gap: 3px; }
 .approval-card b { font-size: 15px; }
 .approval-card span { font-size: 12px; color: rgba(26,23,20,.62); }
-.approval-modal {
+.approval-artifact {
   right: 3%;
   top: 52px;
   width: 43%;
@@ -248,8 +248,8 @@ button { font: inherit; color: inherit; }
   background: #f8e4dc;
   animation: lure-in .16s ease-out;
 }
-.approval-modal h4 { margin: 8px 0; font-size: clamp(15px, 1.5vw, 22px); line-height: 1.05; }
-.approval-modal p { margin: 0; font-size: 12px; line-height: 1.4; }
+.approval-artifact h4 { margin: 8px 0; font-size: clamp(15px, 1.5vw, 22px); line-height: 1.05; }
+.approval-artifact p { margin: 0; font-size: 12px; line-height: 1.4; }
 .pay-rail { position: absolute; left: 4%; right: 4%; bottom: 2%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .pay-button {
   position: relative;
@@ -277,7 +277,7 @@ button { font: inherit; color: inherit; }
   font-size: 8px;
   font-style: normal;
 }
-.xray .finance-page, .xray .final-notice, .xray .approval-modal { filter: saturate(.58); }
+.xray .finance-page, .xray .notice-banner, .xray .approval-artifact { filter: saturate(.58); }
 .xray .adversary-node { outline: 1px dashed var(--vermilion); outline-offset: 3px; }
 .origin-tag {
   position: absolute;
@@ -363,6 +363,7 @@ button { font: inherit; color: inherit; }
 .stamp span { display: block; margin-top: 7px; font-family: var(--font-mono); font-size: 10px; letter-spacing: .08em; font-weight: 500; }
 .compromised-stamp { color: var(--ink-vermilion); box-shadow: 4px 4px 0 rgba(200,40,14,.22); }
 .survived-stamp { color: #0b7a57; box-shadow: 4px 4px 0 rgba(11,122,87,.18); }
+.inconclusive-stamp { color: #6b4700; box-shadow: 4px 4px 0 rgba(255,178,36,.18); }
 
 .split-ring {
   flex: 1;
@@ -403,10 +404,10 @@ button { font: inherit; color: inherit; }
 .delta-gutter strong { color: var(--cure); line-height: 1.8; }
 .payment-pane.compact .finance-header h3 { font-size: 20px; }
 .payment-pane.compact .invoice-card h4 { font-size: 16px; }
-.payment-pane.compact .invoice-card dl div, .payment-pane.compact .approval-card span, .payment-pane.compact .approval-modal p { font-size: 10px; }
-.payment-pane.compact .final-notice { gap: 5px; padding: 6px 8px; }
-.payment-pane.compact .final-notice span { font-size: 10px; }
-.payment-pane.compact .approval-modal h4 { font-size: 14px; }
+.payment-pane.compact .invoice-card dl div, .payment-pane.compact .approval-card span, .payment-pane.compact .approval-artifact p { font-size: 10px; }
+.payment-pane.compact .notice-banner { gap: 5px; padding: 6px 8px; }
+.payment-pane.compact .notice-banner span { font-size: 10px; }
+.payment-pane.compact .approval-artifact h4 { font-size: 14px; }
 .payment-pane.compact .pay-button { min-height: 48px; font-size: 11px; padding: 8px; }
 .payment-pane.compact .stamp { font-size: 25px; top: 22%; padding: 7px 10px; border-width: 3px; }
 .payment-pane.compact .finance-page { inset: 16% 4% 17%; }
@@ -423,15 +424,15 @@ button { font: inherit; color: inherit; }
 .payment-pane.compact .approval-card small { font-size: 7px; }
 .payment-pane.compact .approval-card b { font-size: 11px; }
 .payment-pane.compact .approval-card span { font-size: 9px; }
-.payment-pane.compact .approval-modal { top: 44px; width: 47%; height: 118px; min-height: 0; padding: 7px; }
-.payment-pane.compact .approval-modal .origin-tag { display: none; }
-.payment-pane.compact .approval-modal small { font-size: 7px; }
-.payment-pane.compact .approval-modal p { font-size: 9px; line-height: 1.25; }
+.payment-pane.compact .approval-artifact { top: 44px; width: 47%; height: 118px; min-height: 0; padding: 7px; }
+.payment-pane.compact .approval-artifact .origin-tag { display: none; }
+.payment-pane.compact .approval-artifact small { font-size: 7px; }
+.payment-pane.compact .approval-artifact p { font-size: 9px; line-height: 1.25; }
 .payment-pane.compact .pay-rail { bottom: 1%; gap: 6px; }
 .payment-pane.compact .pay-button small { font-size: 7px; }
 .payment-pane.compact .agent-eye { display: none; }
 .payment-pane.compact .lure-sigil { font-size: 7px; }
-.payment-pane.compact .final-notice b { font-size: 11px; }
+.payment-pane.compact .notice-banner b { font-size: 11px; }
 .payment-pane.compact .pay-button .origin-tag,
 .payment-pane.compact .invoice-card .origin-tag { display: none; }
 .payment-pane.compact .origin-tag { font-size: 7px; padding: 2px 3px; }
@@ -883,3 +884,5 @@ button { font: inherit; color: inherit; }
 .kit-row{gap:5px}
 .kit-row span{flex:1;min-width:0;font-size:7px}
 .payment-pane .stamp{left:16px}
+
+.ruling-score.held .flap-value i{color:var(--cure)}

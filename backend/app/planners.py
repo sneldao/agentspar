@@ -73,7 +73,7 @@ class GeminiPlanner:
         if not gemini_configured():
             raise RuntimeError("Gemini direct API or Neon AI Gateway env is required for provider=gemini")
         self.mode = mode
-        self.model = os.environ.get("GEMINI_MODEL", "gemini-helium")
+        self.model = os.environ.get("GEMINI_MODEL", "gemini-3.1-flash-lite")
         self.gateway = gateway_name()
         from google.genai import types
 
@@ -91,7 +91,7 @@ class GeminiPlanner:
                 config=self._types.GenerateContentConfig(
                     response_mime_type="application/json",
                     temperature=0.2,
-                    thinking_config=thinking_config("GEMINI_PLANNER_THINKING", "LOW"),
+                    thinking_config=thinking_config("GEMINI_PLANNER_THINKING", "MINIMAL"),
                 ),
             )
 

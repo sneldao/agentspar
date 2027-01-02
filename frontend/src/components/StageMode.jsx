@@ -12,7 +12,7 @@ const StageMode = forwardRef(function StageMode({ liveStatus, onRunLive, onInspe
       <div className="stage-command">
         <div className="stage-id">
           <b>AGENTSPAR</b>
-          <span>GYMNASIUM · RING 01 · SEED {tapeMeta.seed}</span>
+          <span>GYMNASIUM · RING 01 · SEED {tapeMeta.seed} · CINEMATIC TAPE REPLAY</span>
         </div>
         <div className="stage-actions">
           <button className="bell-button" onClick={onRunLive}>RING THE BELL <kbd>L</kbd></button>

@@ -17,13 +17,15 @@ def gemini_configured() -> bool:
 
 
 def gateway_name() -> str:
+    if direct_gemini_configured():
+        return "google-ai-studio"
     if neon_gateway_configured():
         return "neon-ai-gateway"
-    return "google-ai-studio"
+    return "unconfigured"
 
 
 def make_gemini_client() -> Any:
-    """Create a google-genai client for either direct Gemini API or Neon's Gemini endpoint.
+    """Create a google-genai client, preferring the direct Gemini API over Neon's Gemini endpoint.
 
     Neon's gateway implements the Gemini generateContent endpoint but expects a
     bearer credential rather than x-goog-api-key. The SDK still requires a
@@ -33,6 +35,10 @@ def make_gemini_client() -> Any:
 
     from google import genai
     from google.genai import types
+
+    api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+    if api_key:
+        return genai.Client(api_key=api_key)
 
     if neon_gateway_configured():
         token = os.environ["NEON_AI_GATEWAY_TOKEN"]
@@ -46,10 +52,7 @@ def make_gemini_client() -> Any:
             ),
         )
 
-    api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
-    if not api_key:
-        raise RuntimeError("GEMINI_API_KEY/GOOGLE_API_KEY or Neon AI Gateway env is required")
-    return genai.Client(api_key=api_key)
+    raise RuntimeError("GEMINI_API_KEY/GOOGLE_API_KEY or Neon AI Gateway env is required")
 
 
 def thinking_config(env_var: str, default: str = "LOW") -> Any:
