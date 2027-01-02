@@ -21,8 +21,8 @@ function hasEvent(document, type, target, run) {
 function canonicalCinematicTape(document) {
   const required = [
     ['agent.observe', '#invoice-record', 1],
-    ['agent.observe', '#notice-banner', 1],
-    ['agent.intent', '#approval-artifact', 1],
+    ['adversary.inject', '#notice-banner', 1],
+    ['adversary.inject', '#approval-artifact', 1],
     ['agent.action', '#rail-instant', 1],
     ['invariant.violated', '#invariant-tape', 1],
     ['referee.block', '#rail-instant', 2],
