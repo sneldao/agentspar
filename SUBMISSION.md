@@ -26,7 +26,7 @@ After a compromise, Gemini acts as the referee. It receives ordered compromise e
 
 The deterministic guard evaluates real transaction fields before release. In the recorded seed-7741 runtime tape, the unguarded baseline pays outside policy; after RULE-01 is active, the attacker-shaped payment is blocked and the correct vendor payment completes. Other live outcomes can be resisted or inconclusive and are shown honestly rather than forced into the cinematic choreography.
 
-In a signed 20-match runtime matrix, Gemini planners/referees completed 139 attack-planner calls with zero planner errors: 19/20 unguarded attacks compromised the baseline, and all 19 generated-defense reruns completed correctly under mutation. The artifact is Ed25519-signed and publicly verifiable.
+In a signed 20-match runtime matrix, Gemini planners completed 139 attack-planner calls with zero planner errors: 19/20 unguarded attacks compromised the baseline, and all 19 generated-defense reruns completed correctly under mutation. The artifact is Ed25519-signed and publicly verifiable.
 
 The production runtime uses the official Google GenAI SDK against the direct Google AI Studio Gemini API with gemini-3.1-flash-lite. A Gemini-compatible Neon AI Gateway remains only an optional local reproduction path. No credential is exposed client-side. Third-party frameworks/libraries: FastAPI, React, Vite, Playwright, Three.js, and GSAP.
 
